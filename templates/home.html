@@ -1,0 +1,28 @@
+{% load i18n %}
+{% get_current_language as LANG %}
+{% get_current_language_bidi as RTL %}
+<!doctype html>
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Atlas Walk</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #f7f5f0; color: #1f1f1c;
+           display: grid; place-items: center; min-height: 100vh; margin: 0; }
+    h1 { color: #556b2f; letter-spacing: .05em; }
+    a { color: #556b2f; margin: 0 .5rem; }
+  </style>
+</head>
+<body>
+  <main style="text-align:center">
+    <h1>ATLAS WALK</h1>
+    <p>{% translate "Setup works! The store is coming soon." %}</p>
+    <p>
+      <a href="/en/">English</a>
+      <a href="/fr/">Français</a>
+      <a href="/ar/">العربية</a>
+    </p>
+  </main>
+</body>
+</html>
