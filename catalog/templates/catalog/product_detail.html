@@ -1,0 +1,17 @@
+{% load i18n %}
+{# Temporary, unstyled product page. Step 3 replaces it with the real design. #}
+<!doctype html>
+<html>
+<head><meta charset="utf-8"><title>{{ product.name }} — Atlas Walk</title></head>
+<body>
+  <h1>{{ product.name }}</h1>
+  <p>{{ product.category }} · {{ product.price }} MAD</p>
+  {% if product.main_image %}<img src="{{ product.main_image.image.url }}" alt="{{ product.main_image.alt_text }}" width="300">{% endif %}
+  <p>{{ product.description|linebreaksbr }}</p>
+  <ul>
+    {% for v in product.variants.all %}
+      <li>{{ v.size }} / {{ v.color }} — {% blocktranslate count n=v.stock %}{{ n }} in stock{% plural %}{{ n }} in stock{% endblocktranslate %}</li>
+    {% endfor %}
+  </ul>
+</body>
+</html>

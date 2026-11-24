@@ -18,6 +18,7 @@ urlpatterns = [
 # URLs that get a language prefix: /en/..., /fr/..., /ar/...
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
+    path('', include('catalog.urls')),
     # Temporary home page; we replace it with the real store soon
     path('', TemplateView.as_view(template_name='home.html'), name='home'),
 )
