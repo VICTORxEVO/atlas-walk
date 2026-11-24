@@ -142,8 +142,17 @@ class Product(TimeStampedModel):
 
     @property
     def main_image(self):
-        """The first photo (lowest order), or None."""
-        return self.images.first()
+        """The first photo (lowest order), or None. Uses prefetched photos if loaded."""
+        images = list(self.images.all())
+        return images[0] if images else None
+
+    @property
+    def colors(self):
+        """Unique colors of this product (uses prefetched variants if loaded)."""
+        seen = {}
+        for v in self.variants.all():
+            seen.setdefault(v.color_id, v.color)
+        return sorted(seen.values(), key=lambda c: c.name)
 
     @property
     def total_stock(self):

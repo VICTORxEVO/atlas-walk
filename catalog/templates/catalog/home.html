@@ -1,0 +1,77 @@
+{% extends "base.html" %}
+{% load i18n static %}
+
+{% block title %}{% translate "Men's running & walking clothes" %}{% endblock %}
+
+{% block content %}
+<section class="hero">
+  <div class="container">
+    <div class="hero-inner">
+      <div class="hero-text">
+        <p class="eyebrow">{% translate "New season · Atlas collection" %}</p>
+        <h1>{% translate "Gear for every path you walk." %}</h1>
+        <p>{% translate "Light, tough running and walking clothes, from the medina to the mountains." %}</p>
+        <div class="hero-actions">
+          <a href="{% url 'catalog:product_list' %}" class="btn btn--light">{% translate "Shop the collection" %}</a>
+        </div>
+      </div>
+      <div class="hero-media">
+        {# A hero photo is added once the photos are approved #}
+        <div class="zellige"></div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="cat-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="cat-title">{% translate "Shop by category" %}</h2>
+    </div>
+    <div class="category-grid">
+      {% for cat in categories %}
+        <a href="{% url 'catalog:product_list_by_category' cat.slug %}" class="category-tile">
+          <strong>{{ cat.name }}</strong>
+          <span>{% blocktranslate count n=cat.product_count %}{{ n }} product{% plural %}{{ n }} products{% endblocktranslate %}</span>
+        </a>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section" aria-labelledby="featured-title">
+  <div class="container">
+    <div class="section-head">
+      <h2 id="featured-title">{% translate "Featured" %}</h2>
+      <a href="{% url 'catalog:product_list' %}" class="link-arrow">{% translate "View all" %} {% if LANGUAGE_BIDI %}←{% else %}→{% endif %}</a>
+    </div>
+    <div class="product-grid">
+      {% for product in featured_products %}
+        {% include "partials/product_card.html" %}
+      {% empty %}
+        <p class="empty-state">{% translate "No products yet." %}</p>
+      {% endfor %}
+    </div>
+  </div>
+</section>
+
+<section class="section">
+  <div class="container values">
+    <div class="value">
+      <svg class="value-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M3 7h11v9H3zM14 10h4l3 3v3h-7"/><circle cx="7" cy="17.5" r="1.5"/><circle cx="17" cy="17.5" r="1.5"/></svg>
+      <h3>{% translate "Delivery across Morocco" %}</h3>
+      <p>{% translate "Free over 500 MAD. 2–4 days to every city." %}</p>
+    </div>
+    <div class="value">
+      <svg class="value-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M4 12a8 8 0 1 0 3-6.2M4 4v4h4"/></svg>
+      <h3>{% translate "30-day returns" %}</h3>
+      <p>{% translate "Not the right fit? Send it back, no questions." %}</p>
+    </div>
+    <div class="value">
+      <svg class="value-icon" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="m3 20 6-11 4 6 3-4 5 9z"/></svg>
+      <h3>{% translate "Tested in the Atlas" %}</h3>
+      <p>{% translate "Every piece is made for real trails and real weather." %}</p>
+    </div>
+  </div>
+</section>
+{% endblock %}

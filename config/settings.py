@@ -68,8 +68,11 @@ TEMPLATES = [
         'OPTIONS': {
             'context_processors': [
                 'django.template.context_processors.request',
+                # Gives templates LANGUAGE_CODE and LANGUAGE_BIDI (True for Arabic)
+                'django.template.context_processors.i18n',
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
+                'catalog.context_processors.navigation',
             ],
         },
     },

@@ -2,12 +2,102 @@
 Views = Python functions that answer a web request.
 They get data from the database and pass it to a template (HTML).
 """
+from django.core.paginator import Paginator
+from django.db.models import Count, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
+from django.utils.translation import gettext as _
 
-from .models import Product
+from .models import Category, Product, ProductVariant
+
+PRODUCTS_PER_PAGE = 12
+
+
+def _products_for_cards():
+    """
+    Active products + everything a product card needs, loaded efficiently.
+
+    Without prefetch_related, Django would run one extra database query
+    PER PRODUCT to get its photos and colors (the "N+1 queries" problem).
+    With it, it runs just a few queries in total.
+    """
+    return (
+        Product.objects.active()
+        .select_related('category')
+        .prefetch_related(
+            'images',
+            Prefetch('variants', queryset=ProductVariant.objects.select_related('color', 'size')),
+        )
+    )
+
+
+def home(request):
+    featured = _products_for_cards().filter(is_featured=True)[:8]
+    # Count only the visible products in each category
+    categories = Category.objects.annotate(
+        product_count=Count('products', filter=Q(products__is_active=True)),
+    ).order_by('order', 'name')
+    return render(request, 'catalog/home.html', {
+        'featured_products': featured,
+        'categories': categories,
+    })
+
+
+def product_list(request, category_slug=None):
+    products = _products_for_cards()
+    category = None
+    if category_slug:
+        category = get_object_or_404(Category, slug=category_slug)
+        products = products.filter(category=category)
+
+    # Paginator splits a long list into pages: ?page=2, ?page=3...
+    page = Paginator(products, PRODUCTS_PER_PAGE).get_page(request.GET.get('page'))
+
+    categories = Category.objects.annotate(
+        product_count=Count('products', filter=Q(products__is_active=True)),
+    ).order_by('order', 'name')
+    return render(request, 'catalog/product_list.html', {
+        'page': page,
+        'products': page.object_list,
+        'current_category': category,
+        'categories': categories,
+        'total_count': Product.objects.active().count(),
+    })
 
 
 def product_detail(request, slug):
     # Find the product by its slug, or show a 404 "not found" page
-    product = get_object_or_404(Product.objects.active(), slug=slug)
-    return render(request, 'catalog/product_detail.html', {'product': product})
+    product = get_object_or_404(_products_for_cards(), slug=slug)
+    variants = list(product.variants.all())
+
+    # Unique colors and sizes of this product, in display order
+    colors = sorted({v.color for v in variants}, key=lambda c: c.name)
+    sizes = sorted({v.size for v in variants}, key=lambda s: s.order)
+
+    # Data for JavaScript: which size/color combinations are in stock
+    variant_data = [
+        {'id': v.id, 'size': v.size_id, 'color': v.color_id, 'stock': v.stock}
+        for v in variants
+    ]
+
+    related = (
+        _products_for_cards()
+        .filter(category=product.category)
+        .exclude(pk=product.pk)[:4]
+    )
+    return render(request, 'catalog/product_detail.html', {
+        'product': product,
+        'colors': colors,
+        'sizes': sizes,
+        'variant_data': variant_data,
+        # Texts the JavaScript shows, translated here in Python
+        'js_texts': {
+            'selectSize': _('Select a size'),
+            'add': _('Add to cart'),
+            'soldOut': _('Sold out'),
+            'inStock': _('In stock'),
+            'fewLeft': _('Only __N__ left'),
+            'unavailable': _('Not available in this color'),
+        },
+        'related_products': related,
+        'current_category': product.category,
+    })

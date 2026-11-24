@@ -1,0 +1,106 @@
+{% load i18n static %}
+{% get_current_language as LANG %}
+{% get_current_language_bidi as RTL %}
+{% comment %}
+  base.html = the shared layout (header + footer) of EVERY page.
+  Other templates "extend" it and only fill in the {% block %} parts.
+{% endcomment %}
+<!doctype html>
+<html lang="{{ LANG }}" dir="{% if RTL %}rtl{% else %}ltr{% endif %}">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% translate "Running & walking gear" %}{% endblock %} · Atlas Walk</title>
+  <meta name="description" content="{% block description %}{% translate "Men's running and walking clothes, inspired by the Atlas mountains." %}{% endblock %}">
+
+  {# Fonts: Inter for Latin text, IBM Plex Sans Arabic for Arabic #}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="{% static 'css/main.css' %}">
+  <link rel="icon" href="{% static 'img/logo-mark.svg' %}" type="image/svg+xml">
+</head>
+<body>
+  <a class="skip-link" href="#main">{% translate "Skip to content" %}</a>
+
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="{% url 'catalog:home' %}" class="logo" aria-label="Atlas Walk — {% translate 'Home' %}">
+        {% include "partials/logo_mark.html" %}
+        <span class="logo-text">ATLAS WALK</span>
+      </a>
+
+      <button class="menu-toggle" aria-expanded="false" aria-controls="main-nav">
+        <span class="visually-hidden">{% translate "Menu" %}</span>
+        <span class="menu-toggle-bar"></span>
+      </button>
+
+      <nav id="main-nav" class="main-nav" aria-label="{% translate 'Main' %}">
+        <a href="{% url 'catalog:product_list' %}" {% if request.resolver_match.url_name == 'product_list' and not current_category %}aria-current="page"{% endif %}>{% translate "Shop all" %}</a>
+        {% for cat in nav_categories %}
+          <a href="{% url 'catalog:product_list_by_category' cat.slug %}" {% if current_category == cat %}aria-current="page"{% endif %}>{{ cat.name }}</a>
+        {% endfor %}
+      </nav>
+
+      <div class="header-actions">
+        {# Language switcher: Django's set_language view needs a POST form #}
+        <form action="{% url 'set_language' %}" method="post" class="lang-switch">
+          {% csrf_token %}
+          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          {% get_available_languages as LANGUAGES %}
+          {% for code, name in LANGUAGES %}
+            <button type="submit" name="language" value="{{ code }}"
+                    class="{% if code == LANG %}is-active{% endif %}"
+                    {% if code == LANG %}aria-current="true"{% endif %}
+                    lang="{{ code }}" title="{{ name }}">
+              {% if code == 'ar' %}ع{% else %}{{ code|upper }}{% endif %}
+            </button>
+          {% endfor %}
+        </form>
+        {# The cart is built in step 5 #}
+        <a href="#" class="icon-link" aria-label="{% translate 'Cart' %}">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="main">
+    {% block content %}{% endblock %}
+  </main>
+
+  <footer class="site-footer">
+    <div class="zellige-band" aria-hidden="true"></div>
+    <div class="container footer-inner">
+      <div>
+        <a href="{% url 'catalog:home' %}" class="logo logo--light">
+          {% include "partials/logo_mark.html" %}
+          <span class="logo-text">ATLAS WALK</span>
+        </a>
+        <p class="footer-tagline">{% translate "Made for the trails of the Atlas and the streets of the medina." %}</p>
+      </div>
+      <div>
+        <h2 class="footer-title">{% translate "Shop" %}</h2>
+        <ul class="footer-links">
+          {% for cat in nav_categories %}
+            <li><a href="{% url 'catalog:product_list_by_category' cat.slug %}">{{ cat.name }}</a></li>
+          {% endfor %}
+        </ul>
+      </div>
+      <div>
+        <h2 class="footer-title">{% translate "Help" %}</h2>
+        <ul class="footer-links">
+          <li>{% translate "Delivery across Morocco" %}</li>
+          <li>{% translate "30-day returns" %}</li>
+          <li>{% translate "Size guide" %}</li>
+        </ul>
+      </div>
+    </div>
+    <p class="container footer-note">© {% now "Y" %} Atlas Walk · {% translate "A portfolio project — no real orders." %}</p>
+  </footer>
+
+  <script src="{% static 'js/main.js' %}" defer></script>
+  {% block scripts %}{% endblock %}
+</body>
+</html>

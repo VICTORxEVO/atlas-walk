@@ -1,0 +1,28 @@
+{% load i18n store_tags %}
+{# One product in a grid. Used on the home page, shop page and "related products". #}
+<article class="product-card">
+  <a href="{{ product.get_absolute_url }}" class="product-card-media">
+    {% with image=product.main_image %}
+      {% if image %}
+        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
+      {% else %}
+        <div class="img-placeholder">{% include "partials/logo_mark.html" %}</div>
+      {% endif %}
+    {% endwith %}
+    {% if not product.in_stock %}
+      <span class="badge badge--muted">{% translate "Sold out" %}</span>
+    {% endif %}
+  </a>
+  <div>
+    <p class="product-card-category">{{ product.category.name }}</p>
+    <h3 class="product-card-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+  </div>
+  <div class="product-card-meta">
+    <span class="product-card-price">{{ product.price|money }}</span>
+    <span class="swatches" aria-label="{% translate 'Colors' %}">
+      {% for color in product.colors %}
+        <span class="swatch-dot" style="background: {{ color.hex_code }}" title="{{ color.name }}"></span>
+      {% endfor %}
+    </span>
+  </div>
+</article>

@@ -1,17 +1,114 @@
-{% load i18n %}
-{# Temporary, unstyled product page. Step 3 replaces it with the real design. #}
-<!doctype html>
-<html>
-<head><meta charset="utf-8"><title>{{ product.name }} — Atlas Walk</title></head>
-<body>
-  <h1>{{ product.name }}</h1>
-  <p>{{ product.category }} · {{ product.price }} MAD</p>
-  {% if product.main_image %}<img src="{{ product.main_image.image.url }}" alt="{{ product.main_image.alt_text }}" width="300">{% endif %}
-  <p>{{ product.description|linebreaksbr }}</p>
-  <ul>
-    {% for v in product.variants.all %}
-      <li>{{ v.size }} / {{ v.color }} — {% blocktranslate count n=v.stock %}{{ n }} in stock{% plural %}{{ n }} in stock{% endblocktranslate %}</li>
-    {% endfor %}
-  </ul>
-</body>
-</html>
+{% extends "base.html" %}
+{% load i18n static store_tags %}
+
+{% block title %}{{ product.name }}{% endblock %}
+{% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <nav class="breadcrumbs page-head" style="padding-bottom:0" aria-label="{% translate 'Breadcrumb' %}">
+    <a href="{% url 'catalog:home' %}">{% translate "Home" %}</a>
+    <span aria-hidden="true">/</span>
+    <a href="{% url 'catalog:product_list_by_category' product.category.slug %}">{{ product.category.name }}</a>
+    <span aria-hidden="true">/</span>
+    <span>{{ product.name }}</span>
+  </nav>
+
+  <div class="product-layout">
+    {# ---------- Photos ---------- #}
+    <div class="gallery" data-gallery>
+      <div class="gallery-main">
+        {% with image=product.main_image %}
+          {% if image %}
+            <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" data-gallery-main>
+          {% else %}
+            <div class="img-placeholder">{% include "partials/logo_mark.html" %}</div>
+          {% endif %}
+        {% endwith %}
+      </div>
+      {% if product.images.all|length > 1 %}
+        <div class="gallery-thumbs">
+          {% for img in product.images.all %}
+            <button type="button" data-src="{{ img.image.url }}" data-alt="{{ img.alt_text|default:product.name }}"
+                    {% if forloop.first %}aria-current="true"{% endif %}
+                    aria-label="{% blocktranslate with n=forloop.counter %}Show photo {{ n }}{% endblocktranslate %}">
+              <img src="{{ img.image.url }}" alt="" loading="lazy">
+            </button>
+          {% endfor %}
+        </div>
+      {% endif %}
+    </div>
+
+    {# ---------- Info + options ---------- #}
+    <div class="product-info">
+      <p class="eyebrow">{{ product.category.name }}</p>
+      <h1>{{ product.name }}</h1>
+      <p class="product-price">{{ product.price|money }}</p>
+
+      {# The form will send the chosen variant to the cart in step 5 #}
+      <form id="add-to-cart-form" data-variant-form>
+        <fieldset class="option-group">
+          <legend class="option-label">{% translate "Color" %}: <span data-color-name>{{ colors.0.name }}</span></legend>
+          <div class="color-options">
+            {% for color in colors %}
+              <input class="option-input" type="radio" name="color" id="color-{{ color.id }}"
+                     value="{{ color.id }}" data-name="{{ color.name }}" {% if forloop.first %}checked{% endif %}>
+              <label class="color-option" for="color-{{ color.id }}" style="background: {{ color.hex_code }}" title="{{ color.name }}">
+                <span class="visually-hidden">{{ color.name }}</span>
+              </label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <fieldset class="option-group">
+          <legend class="option-label">{% translate "Size" %}</legend>
+          <div class="size-options">
+            {% for size in sizes %}
+              <input class="option-input" type="radio" name="size" id="size-{{ size.id }}" value="{{ size.id }}">
+              <label class="size-option" for="size-{{ size.id }}">{{ size.name }}</label>
+            {% endfor %}
+          </div>
+        </fieldset>
+
+        <p class="stock-note" data-stock-note aria-live="polite"></p>
+
+        <button type="submit" class="btn btn--block" data-add-button disabled>
+          {% translate "Select a size" %}
+        </button>
+      </form>
+
+      <ul class="product-perks">
+        <li>{% translate "Free delivery in Morocco over 500 MAD" %}</li>
+        <li>{% translate "30-day free returns" %}</li>
+      </ul>
+
+      {% if product.description %}
+        <div class="product-description">
+          <h2 class="option-label">{% translate "Description" %}</h2>
+          {{ product.description|linebreaks }}
+        </div>
+      {% endif %}
+    </div>
+  </div>
+
+  {% if related_products %}
+    <section class="section" style="padding-top:0" aria-labelledby="related-title">
+      <div class="section-head"><h2 id="related-title">{% translate "You may also like" %}</h2></div>
+      <div class="product-grid">
+        {% for product in related_products %}
+          {% include "partials/product_card.html" %}
+        {% endfor %}
+      </div>
+    </section>
+  {% endif %}
+</div>
+
+{# Pass data from Python to JavaScript safely (json_script escapes it) #}
+{{ variant_data|json_script:"variant-data" }}
+{# Texts for JavaScript, already translated by Django in the view #}
+{{ js_texts|json_script:"product-texts" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/product.js' %}" defer></script>
+{% endblock %}

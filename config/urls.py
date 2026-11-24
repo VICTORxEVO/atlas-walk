@@ -7,7 +7,6 @@ from django.conf.urls.i18n import i18n_patterns
 from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
-from django.views.generic import TemplateView
 
 # URLs that do NOT need a language prefix
 urlpatterns = [
@@ -19,8 +18,6 @@ urlpatterns = [
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
     path('', include('catalog.urls')),
-    # Temporary home page; we replace it with the real store soon
-    path('', TemplateView.as_view(template_name='home.html'), name='home'),
 )
 
 # In development, let Django serve uploaded product photos

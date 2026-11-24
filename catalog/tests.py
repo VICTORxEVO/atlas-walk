@@ -13,6 +13,7 @@ from django.core.management import call_command
 from django.db import IntegrityError
 from django.test import TestCase
 from django.urls import reverse
+from django.utils import translation
 
 from .models import Category, Color, Product, ProductVariant, Size
 
@@ -29,6 +30,12 @@ class CatalogTestData(TestCase):
         cls.product = Product.objects.create(
             category=cls.category, name='Trail Tee', price=Decimal('249.00'),
         )
+
+    def setUp(self):
+        # Start every test in English, so a test that visits /ar/
+        # can't change the language for the tests after it
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
 
 
 class ProductModelTests(CatalogTestData):
@@ -71,6 +78,47 @@ class ProductPageTests(CatalogTestData):
         response = self.client.get(self.product.get_absolute_url())
         self.assertEqual(response.status_code, 404)
 
+    def test_home_page_shows_featured_products(self):
+        Product.objects.create(category=self.category, name='Star Jacket', price=500, is_featured=True)
+        response = self.client.get(reverse('catalog:home'))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'Star Jacket')
+        self.assertNotContains(response, 'Trail Tee')  # not featured
+
+    def test_shop_page_lists_products_and_filters_by_category(self):
+        other = Category.objects.create(name='Jackets')
+        Product.objects.create(category=other, name='Wind Jacket', price=500)
+
+        response = self.client.get(reverse('catalog:product_list'))
+        self.assertContains(response, 'Trail Tee')
+        self.assertContains(response, 'Wind Jacket')
+
+        response = self.client.get(reverse('catalog:product_list_by_category', args=['jackets']))
+        self.assertContains(response, 'Wind Jacket')
+        self.assertNotContains(response, 'Trail Tee')
+
+    def test_unknown_category_is_404(self):
+        response = self.client.get(reverse('catalog:product_list_by_category', args=['nope']))
+        self.assertEqual(response.status_code, 404)
+
+    def test_shop_page_is_paginated(self):
+        for i in range(13):
+            Product.objects.create(category=self.category, name=f'Tee {i}', price=1)
+        response = self.client.get(reverse('catalog:product_list'))
+        self.assertEqual(len(response.context['products']), 12)
+        response = self.client.get(reverse('catalog:product_list') + '?page=2')
+        self.assertEqual(len(response.context['products']), 2)  # 14 products in total
+
+    def test_product_page_sends_variant_data_to_javascript(self):
+        ProductVariant.objects.create(product=self.product, size=self.size_m, color=self.olive, stock=5)
+        response = self.client.get(self.product.get_absolute_url())
+        self.assertContains(response, 'id="variant-data"')
+        self.assertContains(response, '"stock": 5')
+
+    def test_arabic_page_is_right_to_left(self):
+        response = self.client.get('/ar/')
+        self.assertContains(response, 'dir="rtl"')
+
     def test_urls_have_a_language_prefix(self):
         with self.settings(LANGUAGE_CODE='en'):
             self.assertTrue(reverse('catalog:product_detail', args=['x']).startswith('/en/'))
@@ -78,6 +126,7 @@ class ProductPageTests(CatalogTestData):
 
 class AdminTests(CatalogTestData):
     def setUp(self):
+        super().setUp()
         admin = get_user_model().objects.create_superuser('admin', 'admin@example.com', 'test-pass-123')
         self.client.force_login(admin)
 
