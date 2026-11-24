@@ -142,7 +142,11 @@ p { margin: 0 0 1em; }
 .hero-actions { display: flex; gap: 12px; flex-wrap: wrap; margin-top: 12px; }
 .hero-media { position: relative; background: var(--accent-dark); }
 .hero-media img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
-.hero-media .zellige { position: absolute; inset: 0; opacity: .35; }
+/* A thin zellige strip along the edge of the photo, toward the text */
+.hero-media .hero-pattern { position: absolute; inset-block: 0; inset-inline-start: 0; width: 18px; }
+@media (max-width: 760px) {
+  .hero-media .hero-pattern { inset-block: 0 auto; inset-inline: 0; width: auto; height: 18px; }
+}
 
 @media (max-width: 760px) {
   .hero-inner { grid-template-columns: 1fr; }

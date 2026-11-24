@@ -31,7 +31,7 @@ def _products_for_cards():
 
 
 def home(request):
-    featured = _products_for_cards().filter(is_featured=True)[:8]
+    featured = _products_for_cards().filter(is_featured=True)[:4]  # one clean row
     # Count only the visible products in each category
     categories = Category.objects.annotate(
         product_count=Count('products', filter=Q(products__is_active=True)),

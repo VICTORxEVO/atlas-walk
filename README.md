@@ -20,6 +20,12 @@ python -m venv .venv
 .\.venv\Scripts\Activate.ps1
 pip install -r requirements.txt
 python manage.py migrate
+python manage.py seed_products        # sample categories, sizes, colors, products
+python manage.py load_sample_photos   # free Unsplash photos for the samples
+python manage.py createsuperuser      # your admin account
 python manage.py runserver
 ```
-Then open http://127.0.0.1:8000/
+Then open http://127.0.0.1:8000/ (store) and http://127.0.0.1:8000/en/admin/ (admin).
+
+## Credits
+Photos from [Unsplash](https://unsplash.com/license) (free license).
