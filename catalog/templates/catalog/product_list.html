@@ -1,7 +1,7 @@
 {% extends "base.html" %}
-{% load i18n %}
+{% load i18n static %}
 
-{% block title %}{% if current_category %}{{ current_category.name }}{% else %}{% translate "Shop all" %}{% endif %}{% endblock %}
+{% block title %}{% if search_query %}{% blocktranslate %}Search: {{ search_query }}{% endblocktranslate %}{% elif current_category %}{{ current_category.name }}{% else %}{% translate "Shop all" %}{% endif %}{% endblock %}
 
 {% block content %}
 <div class="container">
@@ -17,60 +17,146 @@
         <span>{% translate "Shop" %}</span>
       {% endif %}
     </nav>
-    <h1>{% if current_category %}{{ current_category.name }}{% else %}{% translate "Shop all" %}{% endif %}</h1>
-    {% if current_category.description %}<p>{{ current_category.description }}</p>{% endif %}
+    <h1>
+      {% if search_query %}{% blocktranslate %}Results for “{{ search_query }}”{% endblocktranslate %}
+      {% elif current_category %}{{ current_category.name }}
+      {% else %}{% translate "Shop all" %}{% endif %}
+    </h1>
+    {% if current_category.description and not search_query %}<p>{{ current_category.description }}</p>{% endif %}
   </header>
 
   <div class="shop-layout">
     <aside class="shop-sidebar">
-      <h2>{% translate "Categories" %}</h2>
-      <ul class="side-links">
-        <li>
-          <a href="{% url 'catalog:product_list' %}" {% if not current_category %}aria-current="page"{% endif %}>
-            {% translate "All" %} <small>{{ total_count }}</small>
-          </a>
-        </li>
-        {% for cat in categories %}
-          <li>
-            <a href="{% url 'catalog:product_list_by_category' cat.slug %}" {% if cat == current_category %}aria-current="page"{% endif %}>
-              {{ cat.name }} <small>{{ cat.product_count }}</small>
-            </a>
-          </li>
-        {% endfor %}
-      </ul>
+      {# On phones the filters are hidden behind this button #}
+      <button type="button" class="btn btn--ghost filters-toggle" aria-expanded="false" aria-controls="filter-panel">
+        {% translate "Filters" %}{% if active_filter_count %} ({{ active_filter_count }}){% endif %}
+      </button>
+
+      <div id="filter-panel" class="filter-panel">
+        <div class="filter-block">
+          <h2>{% translate "Categories" %}</h2>
+          <ul class="side-links">
+            {# {% querystring page=None %} keeps the current filters but resets the page #}
+            <li>
+              <a href="{% url 'catalog:product_list' %}{% querystring page=None %}" {% if not current_category %}aria-current="page"{% endif %}>
+                {% translate "All" %} <small>{{ total_count }}</small>
+              </a>
+            </li>
+            {% for cat in categories %}
+              <li>
+                <a href="{% url 'catalog:product_list_by_category' cat.slug %}{% querystring page=None %}" {% if cat == current_category %}aria-current="page"{% endif %}>
+                  {{ cat.name }} <small>{{ cat.product_count }}</small>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        </div>
+
+        {# method="get": the filters go into the URL, so a filtered page can be shared or bookmarked #}
+        <form id="filter-form" method="get" action="" data-filter-form>
+          {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
+
+          <fieldset class="filter-block">
+            <legend>{% translate "Size" %}</legend>
+            <div class="chip-options">
+              {% for size in form.fields.size.queryset %}
+                <input class="option-input" type="checkbox" name="size" value="{{ size.id }}" id="f-size-{{ size.id }}"
+                       {% if size in form.cleaned_data.size %}checked{% endif %}>
+                <label class="size-option" for="f-size-{{ size.id }}">{{ size.name }}</label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-block">
+            <legend>{% translate "Color" %}</legend>
+            <div class="chip-options">
+              {% for color in form.fields.color.queryset %}
+                <input class="option-input" type="checkbox" name="color" value="{{ color.id }}" id="f-color-{{ color.id }}"
+                       {% if color in form.cleaned_data.color %}checked{% endif %}>
+                <label class="color-option color-option--sm" for="f-color-{{ color.id }}" style="background: {{ color.hex_code }}" title="{{ color.name }}">
+                  <span class="visually-hidden">{{ color.name }}</span>
+                </label>
+              {% endfor %}
+            </div>
+          </fieldset>
+
+          <fieldset class="filter-block">
+            <legend>{% translate "Price (MAD)" %}</legend>
+            <div class="price-range">
+              <label>
+                <span class="visually-hidden">{% translate "Minimum price" %}</span>
+                <input type="number" name="min_price" min="0" step="1" inputmode="numeric"
+                       placeholder="{% translate 'Min' %}" value="{{ form.cleaned_data.min_price|default_if_none:''|floatformat:'-2' }}">
+              </label>
+              <span aria-hidden="true">–</span>
+              <label>
+                <span class="visually-hidden">{% translate "Maximum price" %}</span>
+                <input type="number" name="max_price" min="0" step="1" inputmode="numeric"
+                       placeholder="{% translate 'Max' %}" value="{{ form.cleaned_data.max_price|default_if_none:''|floatformat:'-2' }}">
+              </label>
+            </div>
+          </fieldset>
+
+          <div class="filter-actions">
+            <button type="submit" class="btn btn--block">{% translate "Apply filters" %}</button>
+            {% if active_filter_count or search_query %}
+              <a class="link-arrow" href="{{ request.path }}">{% translate "Clear all" %}</a>
+            {% endif %}
+          </div>
+        </form>
+      </div>
     </aside>
 
     <section>
-      <p class="result-count">
-        {% blocktranslate count n=page.paginator.count %}{{ n }} product{% plural %}{{ n }} products{% endblocktranslate %}
-      </p>
+      <div class="shop-toolbar">
+        <p class="result-count">
+          {% blocktranslate count n=page.paginator.count %}{{ n }} product{% plural %}{{ n }} products{% endblocktranslate %}
+        </p>
+        {# form="filter-form" links this menu to the filter form, even though it's not inside it #}
+        <label class="sort-select">
+          <span>{% translate "Sort by" %}</span>
+          <select name="sort" form="filter-form" data-auto-submit>
+            {% for value, label in form.fields.sort.choices %}
+              <option value="{{ value }}" {% if form.cleaned_data.sort == value %}selected{% endif %}>{{ label }}</option>
+            {% endfor %}
+          </select>
+        </label>
+      </div>
 
       <div class="product-grid">
         {% for product in products %}
           {% include "partials/product_card.html" %}
         {% empty %}
-          <p class="empty-state">{% translate "No products in this category yet." %}</p>
+          <div class="empty-state">
+            <p>{% translate "No products match your search." %}</p>
+            <a class="btn btn--ghost" href="{% url 'catalog:product_list' %}">{% translate "See all products" %}</a>
+          </div>
         {% endfor %}
       </div>
 
       {% if page.has_other_pages %}
         <nav class="pagination" aria-label="{% translate 'Pages' %}">
+          {# {% querystring page=n %} keeps the filters and only changes the page #}
           {% if page.has_previous %}
-            <a href="?page={{ page.previous_page_number }}" aria-label="{% translate 'Previous page' %}">{% if LANGUAGE_BIDI %}→{% else %}←{% endif %}</a>
+            <a href="{% querystring page=page.previous_page_number %}" aria-label="{% translate 'Previous page' %}">{% if LANGUAGE_BIDI %}→{% else %}←{% endif %}</a>
           {% endif %}
           {% for n in page.paginator.page_range %}
             {% if n == page.number %}
               <span class="is-current" aria-current="page">{{ n }}</span>
             {% else %}
-              <a href="?page={{ n }}">{{ n }}</a>
+              <a href="{% querystring page=n %}">{{ n }}</a>
             {% endif %}
           {% endfor %}
           {% if page.has_next %}
-            <a href="?page={{ page.next_page_number }}" aria-label="{% translate 'Next page' %}">{% if LANGUAGE_BIDI %}←{% else %}→{% endif %}</a>
+            <a href="{% querystring page=page.next_page_number %}" aria-label="{% translate 'Next page' %}">{% if LANGUAGE_BIDI %}←{% else %}→{% endif %}</a>
           {% endif %}
         </nav>
       {% endif %}
     </section>
   </div>
 </div>
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/filters.js' %}" defer></script>
 {% endblock %}

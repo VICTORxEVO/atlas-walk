@@ -124,6 +124,84 @@ class ProductPageTests(CatalogTestData):
             self.assertTrue(reverse('catalog:product_detail', args=['x']).startswith('/en/'))
 
 
+class SearchAndFilterTests(CatalogTestData):
+    """Step 4: search, filters (size, color, price) and sorting."""
+
+    @classmethod
+    def setUpTestData(cls):
+        super().setUpTestData()
+        cls.black = Color.objects.create(name='Black', hex_code='#000000')
+        jackets = Category.objects.create(name='Jackets')
+        cls.jacket = Product.objects.create(
+            category=jackets, name='Wind Jacket', price=Decimal('549.00'),
+            description='Light shell for windy trails.',
+        )
+        # Trail Tee: M Olive in stock, L Olive sold out
+        ProductVariant.objects.create(product=cls.product, size=cls.size_m, color=cls.olive, stock=4)
+        ProductVariant.objects.create(product=cls.product, size=cls.size_l, color=cls.olive, stock=0)
+        # Wind Jacket: L Black in stock, M Olive in stock
+        ProductVariant.objects.create(product=cls.jacket, size=cls.size_l, color=cls.black, stock=2)
+        ProductVariant.objects.create(product=cls.jacket, size=cls.size_m, color=cls.olive, stock=1)
+
+    def names(self, **params):
+        """Visit the shop with these URL parameters and return the product names shown."""
+        response = self.client.get(reverse('catalog:product_list'), params)
+        self.assertEqual(response.status_code, 200)
+        return sorted(p.name for p in response.context['products'])
+
+    def test_search_by_name_description_or_category(self):
+        self.assertEqual(self.names(q='tee'), ['Trail Tee'])
+        self.assertEqual(self.names(q='WINDY'), ['Wind Jacket'])     # description, any case
+        self.assertEqual(self.names(q='jackets'), ['Wind Jacket'])   # category name
+        self.assertEqual(self.names(q='nothing-like-this'), [])
+
+    def test_price_range(self):
+        self.assertEqual(self.names(min_price=300), ['Wind Jacket'])
+        self.assertEqual(self.names(max_price=300), ['Trail Tee'])
+        # Swapped min/max are fixed automatically
+        self.assertEqual(self.names(min_price=600, max_price=500), ['Wind Jacket'])
+
+    def test_size_filter_ignores_sold_out_sizes(self):
+        self.assertEqual(self.names(size=self.size_m.pk), ['Trail Tee', 'Wind Jacket'])
+        # Trail Tee's L is sold out, so only the jacket matches
+        self.assertEqual(self.names(size=self.size_l.pk), ['Wind Jacket'])
+
+    def test_size_and_color_must_be_the_same_variant(self):
+        # The jacket has L (in black) and Olive (in M), but no "L + Olive"
+        self.assertEqual(self.names(size=self.size_l.pk, color=self.olive.pk), [])
+        self.assertEqual(self.names(size=self.size_l.pk, color=self.black.pk), ['Wind Jacket'])
+
+    def test_several_sizes_do_not_duplicate_products(self):
+        response = self.client.get(reverse('catalog:product_list'), {'size': [self.size_m.pk, self.size_l.pk]})
+        names = [p.name for p in response.context['products']]
+        self.assertEqual(sorted(names), ['Trail Tee', 'Wind Jacket'])  # each only once
+
+    def test_sorting_by_price(self):
+        response = self.client.get(reverse('catalog:product_list'), {'sort': '-price'})
+        self.assertEqual([p.name for p in response.context['products']], ['Wind Jacket', 'Trail Tee'])
+        response = self.client.get(reverse('catalog:product_list'), {'sort': 'price'})
+        self.assertEqual([p.name for p in response.context['products']], ['Trail Tee', 'Wind Jacket'])
+
+    def test_bad_values_are_ignored_not_crashing(self):
+        # Nonsense in the URL: the page still works and shows everything
+        self.assertEqual(
+            self.names(min_price='abc', sort='hack', q='x' * 500),
+            ['Trail Tee', 'Wind Jacket'],
+        )
+
+    def test_filters_combine_with_category_page(self):
+        url = reverse('catalog:product_list_by_category', args=['jackets'])
+        response = self.client.get(url, {'size': self.size_m.pk})
+        self.assertEqual([p.name for p in response.context['products']], ['Wind Jacket'])
+
+    def test_pagination_links_keep_the_filters(self):
+        for i in range(13):
+            p = Product.objects.create(category=self.category, name=f'Tee {i}', price=100)
+            ProductVariant.objects.create(product=p, size=self.size_m, color=self.olive, stock=1)
+        response = self.client.get(reverse('catalog:product_list'), {'size': self.size_m.pk})
+        self.assertContains(response, f'?size={self.size_m.pk}&amp;page=2')
+
+
 class AdminTests(CatalogTestData):
     def setUp(self):
         super().setUp()
