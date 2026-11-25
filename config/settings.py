@@ -45,7 +45,19 @@ INSTALLED_APPS = [
     # Our own apps
     'catalog',
     'cart',
+    'accounts',
 ]
+
+# Accounts: log in with email (or username for the admin)
+AUTHENTICATION_BACKENDS = ['accounts.backends.EmailOrUsernameBackend']
+LOGIN_URL = 'accounts:login'                # where @login_required sends visitors
+LOGIN_REDIRECT_URL = 'accounts:dashboard'   # after logging in
+LOGOUT_REDIRECT_URL = 'catalog:home'        # after logging out
+
+# Emails (password reset): in development they are PRINTED in the terminal
+# instead of really being sent. In production we'd use a real email service.
+EMAIL_BACKEND = os.environ.get('DJANGO_EMAIL_BACKEND', 'django.core.mail.backends.console.EmailBackend')
+DEFAULT_FROM_EMAIL = 'Atlas Walk <no-reply@atlaswalk.local>'
 
 MIDDLEWARE = [
     'django.middleware.security.SecurityMiddleware',

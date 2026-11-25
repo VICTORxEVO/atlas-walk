@@ -1,0 +1,24 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Sign in" %}{% endblock %}
+{% block auth_title %}{% translate "Welcome back" %}{% endblock %}
+{% block auth_intro %}{% translate "Sign in to see your orders and favorites." %}{% endblock %}
+
+{% block auth_body %}
+<form method="post" class="form-stack" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="form-alert" role="alert">{{ error }}</p>{% endfor %}
+  {% include "partials/field.html" with field=form.username %}
+  {% include "partials/field.html" with field=form.password %}
+  <a class="form-link" href="{% url 'accounts:password_reset' %}">{% translate "Forgot your password?" %}</a>
+  {# "next" = the page to go back to after login (e.g. the cart) #}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn--block">{% translate "Sign in" %}</button>
+</form>
+{% endblock %}
+
+{% block auth_footer %}
+  {% translate "New to Atlas Walk?" %}
+  <a href="{% url 'accounts:signup' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Create an account" %}</a>
+{% endblock %}

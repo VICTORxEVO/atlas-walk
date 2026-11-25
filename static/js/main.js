@@ -53,6 +53,18 @@ window.AtlasWalk = {
   },
 };
 
+// Show / hide password buttons (the eye icon in password boxes)
+document.querySelectorAll('[data-password-toggle]').forEach((button) => {
+  const input = button.parentElement.querySelector('input');
+  button.hidden = false; // only shown when JavaScript works
+  button.addEventListener('click', () => {
+    const show = input.type === 'password';
+    input.type = show ? 'text' : 'password';
+    button.classList.toggle('is-showing', show);
+    button.setAttribute('aria-label', show ? button.dataset.labelHide : button.dataset.labelShow);
+  });
+});
+
 // Django messages (shown after a normal form submit) also disappear by themselves
 document.querySelectorAll('[data-toasts] .toast').forEach((toast) => {
   setTimeout(() => toast.classList.add('is-leaving'), 5000);

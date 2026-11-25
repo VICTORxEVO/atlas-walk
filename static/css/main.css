@@ -616,3 +616,83 @@ p { margin: 0 0 1em; }
 .cart-empty svg { color: #CFC8B8; margin-bottom: 12px; }
 .cart-empty h2 { color: var(--text); }
 .cart-empty[hidden] { display: none; }
+
+/* ==========================================================================
+   Step 6 — Accounts
+   ========================================================================== */
+
+/* ---------- Header account link ---------- */
+.account-link {
+  display: inline-flex; align-items: center; gap: 6px; height: 40px; padding-inline: 10px;
+  border-radius: 999px; font-size: 14px; font-weight: 600; color: var(--text); white-space: nowrap;
+}
+.account-link:hover { background: var(--surface-2); }
+.nav-account { display: none; }
+@media (max-width: 860px) {
+  .account-link { display: none; }
+  .main-nav .nav-account { display: block; color: var(--accent); font-weight: 600; }
+}
+
+/* ---------- Forms ---------- */
+.form-stack { display: grid; gap: 16px; }
+.form-row { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+@media (max-width: 520px) { .form-row { grid-template-columns: 1fr; } }
+.field label { display: block; font-size: 14px; font-weight: 600; margin-bottom: 6px; }
+.field-control { position: relative; }
+.field input {
+  width: 100%; height: 48px; padding: 0 14px;
+  font: inherit; font-size: 15px; color: var(--text);
+  background: var(--surface); border: 1px solid var(--border); border-radius: 12px;
+  transition: border-color .2s, box-shadow .2s;
+}
+.field input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 4px var(--accent-soft); }
+.field.has-error input { border-color: var(--clay); }
+.field-control--password input { padding-inline-end: 48px; }
+.password-toggle {
+  position: absolute; inset-inline-end: 6px; top: 50%; transform: translateY(-50%);
+  width: 36px; height: 36px; display: grid; place-items: center;
+  border: 0; border-radius: 50%; background: none; color: var(--muted); cursor: pointer;
+}
+.password-toggle:hover { background: var(--surface-2); color: var(--text); }
+.password-toggle.is-showing { color: var(--accent); }
+.field-help { font-size: 12px; color: var(--muted); margin-top: 6px; }
+.field-help ul { margin: 0; padding-inline-start: 18px; }
+.field-error { font-size: 13px; color: var(--clay); margin: 6px 0 0; }
+.form-alert {
+  margin: 0; padding: 12px 14px; border-radius: 12px;
+  background: #F6E4DE; color: #7A2E1F; font-size: 14px;
+}
+.form-link { font-size: 14px; color: var(--accent); font-weight: 600; justify-self: end; margin-top: -6px; }
+.form-link:hover { text-decoration: underline; }
+.muted { color: var(--muted); font-size: 14px; }
+
+/* ---------- Login / sign up card ---------- */
+.auth-page { display: grid; place-items: center; padding-block: 48px 72px; }
+.auth-card {
+  width: 100%; max-width: 440px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: 20px;
+  padding: clamp(24px, 5vw, 40px); box-shadow: var(--shadow);
+}
+.auth-mark { color: var(--accent); margin-bottom: 12px; }
+.auth-mark svg { width: 34px; height: 34px; }
+.auth-card h1 { font-size: 26px; margin-bottom: 4px; }
+.auth-intro { color: var(--muted); font-size: 15px; margin-bottom: 24px; }
+.auth-footer { margin-top: 24px; padding-top: 20px; border-top: 1px solid var(--border); text-align: center; font-size: 14px; color: var(--muted); }
+.auth-footer:empty { display: none; }
+.auth-footer a { color: var(--accent); font-weight: 600; }
+
+/* ---------- Account page ---------- */
+.account-head { display: flex; align-items: center; gap: 16px; }
+.account-head h1 { margin: 0; }
+.account-avatar {
+  width: 56px; height: 56px; border-radius: 50%; flex: none;
+  display: grid; place-items: center;
+  background: var(--accent); color: #fff; font-size: 22px; font-weight: 700;
+}
+.account-grid { display: grid; grid-template-columns: minmax(0, 1.4fr) minmax(0, 1fr); gap: 24px; padding-block: 24px 64px; align-items: start; }
+@media (max-width: 860px) { .account-grid { grid-template-columns: minmax(0, 1fr); } }
+.account-side { display: grid; gap: 24px; }
+.account-card { background: var(--surface); border: 1px solid var(--border); border-radius: 16px; padding: 24px; }
+.account-card h2 { font-size: 18px; margin-bottom: 14px; }
+.account-card .btn { justify-self: start; }
+.logout-form { margin-top: 16px; }

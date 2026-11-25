@@ -1,0 +1,17 @@
+{% extends "base.html" %}
+{% comment %}
+  Shared layout for login, sign up and password pages: a centered card.
+  Child pages fill in: auth_title, auth_intro, auth_body, auth_footer.
+{% endcomment %}
+
+{% block content %}
+<div class="container auth-page">
+  <div class="auth-card">
+    <div class="auth-mark" aria-hidden="true">{% include "partials/logo_mark.html" %}</div>
+    <h1>{% block auth_title %}{% endblock %}</h1>
+    <p class="auth-intro">{% block auth_intro %}{% endblock %}</p>
+    {% block auth_body %}{% endblock %}
+    <div class="auth-footer">{% block auth_footer %}{% endblock %}</div>
+  </div>
+</div>
+{% endblock %}

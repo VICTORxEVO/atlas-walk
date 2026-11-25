@@ -1,0 +1,24 @@
+{% extends "accounts/base_auth.html" %}
+{% load i18n %}
+
+{% block title %}{% translate "Create an account" %}{% endblock %}
+{% block auth_title %}{% translate "Create your account" %}{% endblock %}
+{% block auth_intro %}{% translate "Save favorites, follow your orders and check out faster." %}{% endblock %}
+
+{% block auth_body %}
+<form method="post" class="form-stack" novalidate>
+  {% csrf_token %}
+  {% for error in form.non_field_errors %}<p class="form-alert" role="alert">{{ error }}</p>{% endfor %}
+  {% include "partials/field.html" with field=form.first_name %}
+  {% include "partials/field.html" with field=form.email %}
+  {% include "partials/field.html" with field=form.password1 %}
+  {% include "partials/field.html" with field=form.password2 %}
+  <input type="hidden" name="next" value="{{ next }}">
+  <button type="submit" class="btn btn--block">{% translate "Create account" %}</button>
+</form>
+{% endblock %}
+
+{% block auth_footer %}
+  {% translate "Already have an account?" %}
+  <a href="{% url 'accounts:login' %}{% if next %}?next={{ next|urlencode }}{% endif %}">{% translate "Sign in" %}</a>
+{% endblock %}

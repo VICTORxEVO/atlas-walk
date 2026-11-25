@@ -1,0 +1,20 @@
+{% comment %}
+  One form field: label, input, help text and errors.
+  Usage: {% include "partials/field.html" with field=form.email %}
+{% endcomment %}
+{% load i18n %}
+<div class="field{% if field.errors %} has-error{% endif %}">
+  <label for="{{ field.id_for_label }}">{{ field.label }}</label>
+  <div class="field-control{% if field.field.widget.input_type == 'password' %} field-control--password{% endif %}">
+    {{ field }}
+    {% if field.field.widget.input_type == 'password' %}
+      {# Show / hide password (JavaScript in main.js) #}
+      <button type="button" class="password-toggle" data-password-toggle hidden
+              aria-label="{% translate 'Show password' %}" data-label-show="{% translate 'Show password' %}" data-label-hide="{% translate 'Hide password' %}">
+        <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12Z"/><circle cx="12" cy="12" r="3"/></svg>
+      </button>
+    {% endif %}
+  </div>
+  {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
+  {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+</div>
