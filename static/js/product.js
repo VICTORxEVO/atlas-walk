@@ -119,9 +119,14 @@ if (form) {
         AtlasWalk.toast(data.message, { type: 'error' });
       }
     } catch (error) {
-      AtlasWalk.toast(texts.error, { type: 'error' });
+      // Network problem or bad answer: tell the user (alert as a last resort)
+      if (window.AtlasWalk) AtlasWalk.toast(texts.error, { type: 'error' });
+      else alert(texts.error);
+    } finally {
+      // "finally" ALWAYS runs, even after an error, so the button can never
+      // stay stuck on "Adding…" again
+      update();
     }
-    update(); // turn the button back on with the right text
   });
 
   update(); // run once when the page loads

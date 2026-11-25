@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static store_tags %}
+{% load i18n static store_tags asset_tags %}
 
 {% block title %}{{ product.name }}{% endblock %}
 {% block description %}{{ product.description|truncatechars:150 }}{% endblock %}
@@ -126,5 +126,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/product.js' %}" defer></script>
+<script src="{% asset 'js/product.js' %}" defer></script>
 {% endblock %}

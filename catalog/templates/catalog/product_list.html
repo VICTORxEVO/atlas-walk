@@ -1,5 +1,5 @@
 {% extends "base.html" %}
-{% load i18n static %}
+{% load i18n static asset_tags %}
 
 {% block title %}{% if search_query %}{% blocktranslate %}Search: {{ search_query }}{% endblocktranslate %}{% elif current_category %}{{ current_category.name }}{% else %}{% translate "Shop all" %}{% endif %}{% endblock %}
 
@@ -175,5 +175,5 @@
 {% endblock %}
 
 {% block scripts %}
-<script src="{% static 'js/filters.js' %}" defer></script>
+<script src="{% asset 'js/filters.js' %}" defer></script>
 {% endblock %}
