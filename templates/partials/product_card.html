@@ -13,9 +13,20 @@
       <span class="badge badge--muted">{% translate "Sold out" %}</span>
     {% endif %}
   </a>
+  {# The ♥ sits on top of the photo (a form can't go inside the link, so it's next to it) #}
+  {% include "partials/favorite_button.html" %}
   <div>
     <p class="product-card-category">{{ product.category.name }}</p>
     <h3 class="product-card-name"><a href="{{ product.get_absolute_url }}">{{ product.name }}</a></h3>
+    {% if product.rating_count %}
+      {# ★ 4.5 (12): floatformat:1 = one decimal, written "4,5" in French automatically #}
+      <p class="card-rating">
+        <span class="card-rating-star" aria-hidden="true">★</span>
+        <span class="visually-hidden">{% translate "Rating:" %}</span>
+        {{ product.rating_average|floatformat:1 }}
+        <span class="card-rating-count">({{ product.rating_count }})</span>
+      </p>
+    {% endif %}
   </div>
   <div class="product-card-meta">
     <span class="product-card-price">{{ product.price|money }}</span>

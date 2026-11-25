@@ -140,6 +140,64 @@ document.querySelectorAll('[data-pw-match]').forEach((message) => {
   firstInput.addEventListener('input', check); // changing the first password re-checks too
 });
 
+// ---------- ♥ Favorites ----------
+// "Event delegation": ONE listener on the whole page catches the submit of
+// every ♥ form, even forms added later. Cheaper than one listener per card.
+document.addEventListener('submit', async (event) => {
+  const form = event.target;
+  if (!form.matches('[data-fav-form]')) return;
+  event.preventDefault(); // stay on the page, we send it with fetch instead
+
+  // Every ♥ of this product on the page (e.g. a card AND the product page button)
+  const buttons = document.querySelectorAll(`[data-fav-form][data-product="${form.dataset.product}"] [data-fav-button]`);
+  buttons.forEach((b) => { b.disabled = true; });
+  try {
+    const response = await fetch(form.action, {
+      method: 'POST',
+      body: new FormData(form), // includes the CSRF token
+      headers: { Accept: 'application/json' },
+    });
+    const data = await response.json();
+
+    if (response.status === 401) {
+      // Not signed in: offer a link to the login page
+      AtlasWalk.toast(data.message, { type: 'info', link: { href: data.login_url, label: data.link_label } });
+      return;
+    }
+    if (!data.ok) throw new Error('favorite failed');
+
+    buttons.forEach((b) => {
+      b.setAttribute('aria-pressed', String(data.saved));
+      b.classList.remove('is-popping');
+      void b.offsetWidth; // restart the "pop" animation
+      if (data.saved) b.classList.add('is-popping');
+    });
+    AtlasWalk.toast(data.message, { link: data.link || undefined });
+
+    // On the "My favorites" page, an un-saved product leaves the list
+    const grid = form.closest('[data-fav-page]');
+    if (grid && !data.saved) {
+      form.closest('.product-card').remove();
+      const countText = document.querySelector('[data-fav-count-text]');
+      if (countText) countText.textContent = data.count_text;
+      if (!grid.querySelector('.product-card')) {
+        grid.remove();
+        document.querySelector('[data-fav-empty]').hidden = false;
+      }
+    }
+  } catch {
+    form.submit(); // something went wrong: fall back to a normal form submit
+  } finally {
+    buttons.forEach((b) => { b.disabled = false; });
+  }
+});
+
+// Ask "are you sure?" before forms marked with data-confirm (e.g. delete my review)
+document.addEventListener('submit', (event) => {
+  const message = event.target.dataset?.confirm;
+  if (message && !window.confirm(message)) event.preventDefault();
+});
+
 // Django messages (shown after a normal form submit) also disappear by themselves
 document.querySelectorAll('[data-toasts] .toast').forEach((toast) => {
   setTimeout(() => toast.classList.add('is-leaving'), 5000);

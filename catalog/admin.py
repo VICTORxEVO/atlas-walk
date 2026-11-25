@@ -70,7 +70,7 @@ class ProductVariantInline(admin.TabularInline):
 
 @admin.register(Product)
 class ProductAdmin(admin.ModelAdmin):
-    list_display = ['thumbnail', 'name', 'category', 'price', 'stock', 'is_active', 'is_featured']
+    list_display = ['thumbnail', 'name', 'category', 'price', 'stock', 'rating', 'is_active', 'is_featured']
     list_display_links = ['thumbnail', 'name']
     list_editable = ['price', 'is_active', 'is_featured']
     list_filter = ['category', 'is_active', 'is_featured', 'variants__size', 'variants__color']
@@ -94,6 +94,12 @@ class ProductAdmin(admin.ModelAdmin):
     @admin.display(description=_('stock'), ordering='stock_total')
     def stock(self, obj):
         return obj.stock_total or 0
+
+    @admin.display(description=_('rating'), ordering='rating_average')
+    def rating(self, obj):
+        if not obj.rating_count:
+            return '—'
+        return f'★ {obj.rating_average:.1f} ({obj.rating_count})'
 
     @admin.display(description='')
     def thumbnail(self, obj):

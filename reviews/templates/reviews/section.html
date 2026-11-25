@@ -1,0 +1,99 @@
+{% load i18n %}
+{% comment %}
+  The reviews section of the product page (included by catalog/product_detail.html).
+  Left: average + star bars + the form. Right: the list of reviews.
+{% endcomment %}
+<section class="section reviews" id="reviews" aria-labelledby="reviews-title">
+  <div class="section-head"><h2 id="reviews-title">{% translate "Reviews" %}</h2></div>
+
+  <div class="reviews-layout">
+    {# ---------- Summary + form ---------- #}
+    <div class="reviews-side">
+      {% if product.rating_count %}
+        <div class="reviews-summary">
+          <p class="reviews-average">{{ product.rating_average|floatformat:1 }}<span>/5</span></p>
+          {% include "partials/stars.html" with value=product.rating_average %}
+          <p class="muted">{% blocktranslate count n=product.rating_count %}Based on {{ n }} review{% plural %}Based on {{ n }} reviews{% endblocktranslate %}</p>
+        </div>
+        {# One bar per number of stars: how many people gave 5★, 4★... #}
+        <ul class="rating-bars">
+          {% for row in rating_breakdown %}
+            <li>
+              <span class="rating-bars-label">{{ row.stars }}★</span>
+              <span class="rating-bar" aria-hidden="true"><span style="width: {{ row.percent }}%"></span></span>
+              <span class="rating-bars-count">
+                <span class="visually-hidden">{% blocktranslate count n=row.stars %}{{ n }} star:{% plural %}{{ n }} stars:{% endblocktranslate %}</span>
+                {{ row.count }}
+              </span>
+            </li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="muted">{% translate "No reviews yet. Tried it on a run? Tell others what you think." %}</p>
+      {% endif %}
+
+      {% if user.is_authenticated %}
+        {# <details> = a box that opens and closes, built into HTML (no JavaScript needed) #}
+        <details class="review-form-box" {% if review_form.errors or not own_review %}open{% endif %}>
+          <summary>{% if own_review %}{% translate "Edit your review" %}{% else %}{% translate "Write a review" %}{% endif %}</summary>
+
+          <form method="post" action="{% url 'reviews:submit' product.slug %}" class="form-stack" novalidate>
+            {% csrf_token %}
+            <fieldset class="star-input{% if review_form.rating.errors %} has-error{% endif %}">
+              <legend>{{ review_form.rating.label }}</legend>
+              {# Radios in order 5,4,3,2,1; CSS shows them 1→5 (see .star-input-stars) #}
+              <div class="star-input-stars">
+                {% for radio in review_form.rating %}
+                  <input type="radio" class="star-radio" name="{{ radio.data.name }}" value="{{ radio.data.value }}"
+                         id="{{ radio.id_for_label }}" {% if radio.data.selected %}checked{% endif %}>
+                  <label for="{{ radio.id_for_label }}"
+                         title="{% blocktranslate with n=radio.choice_label %}{{ n }} out of 5{% endblocktranslate %}">
+                    <span aria-hidden="true">★</span>
+                    <span class="visually-hidden">{% blocktranslate with n=radio.choice_label %}{{ n }} out of 5{% endblocktranslate %}</span>
+                  </label>
+                {% endfor %}
+              </div>
+              {% for error in review_form.rating.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
+            </fieldset>
+            {% include "partials/field.html" with field=review_form.title %}
+            {% include "partials/field.html" with field=review_form.body %}
+            <button type="submit" class="btn">
+              {% if own_review %}{% translate "Update review" %}{% else %}{% translate "Post review" %}{% endif %}
+            </button>
+          </form>
+
+          {% if own_review %}
+            <form method="post" action="{% url 'reviews:delete' product.slug %}" class="review-delete"
+                  data-confirm="{% translate 'Delete your review? This cannot be undone.' %}">
+              {% csrf_token %}
+              <button type="submit" class="link-button">{% translate "Delete my review" %}</button>
+            </form>
+          {% endif %}
+        </details>
+      {% else %}
+        <a class="btn btn--ghost btn--block" href="{% url 'accounts:login' %}?next={{ request.path|urlencode }}%23reviews">
+          {% translate "Sign in to write a review" %}
+        </a>
+      {% endif %}
+    </div>
+
+    {# ---------- The reviews ---------- #}
+    <ol class="review-list">
+      {% for review in reviews %}
+        <li class="review{% if review == own_review %} review--own{% endif %}">
+          <div class="review-head">
+            {% include "partials/stars.html" with value=review.rating small=True %}
+            {% if review == own_review %}<span class="review-own-tag">{% translate "Your review" %}</span>{% endif %}
+          </div>
+          {% if review.title %}<h3 class="review-title">{{ review.title }}</h3>{% endif %}
+          {# linebreaksbr keeps the line breaks the customer typed; the text is still escaped (safe) #}
+          <p class="review-body">{{ review.body|linebreaksbr }}</p>
+          <p class="review-meta">
+            {{ review.author_name }} ·
+            <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"j M Y" }}</time>
+          </p>
+        </li>
+      {% endfor %}
+    </ol>
+  </div>
+</section>

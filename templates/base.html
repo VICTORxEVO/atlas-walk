@@ -47,6 +47,9 @@
         <a href="{% url 'accounts:dashboard' %}" class="nav-account">
           {% if user.is_authenticated %}{% translate "My account" %}{% else %}{% translate "Sign in / Create account" %}{% endif %}
         </a>
+        {% if user.is_authenticated %}
+          <a href="{% url 'favorites:list' %}" class="nav-account">{% translate "My favorites" %}</a>
+        {% endif %}
       </nav>
 
       <div class="header-actions">

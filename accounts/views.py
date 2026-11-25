@@ -12,6 +12,8 @@ from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
 
+from catalog.models import Product
+
 from .forms import ProfileForm, SignUpForm
 
 
@@ -54,4 +56,16 @@ def dashboard(request):
             return redirect('accounts:dashboard')
     else:
         form = ProfileForm(instance=request.user)
-    return render(request, 'accounts/dashboard.html', {'form': form})
+
+    # The last 4 saved products, for the little preview
+    favorite_products = (
+        Product.objects.active()
+        .filter(favorited_by__user=request.user)
+        .prefetch_related('images')
+        .order_by('-favorited_by__created_at')[:4]
+    )
+    return render(request, 'accounts/dashboard.html', {
+        'form': form,
+        'favorite_products': favorite_products,
+        'favorite_count': request.user.favorites.filter(product__is_active=True).count(),
+    })

@@ -42,7 +42,20 @@
     {# ---------- Info + options ---------- #}
     <div class="product-info">
       <p class="eyebrow">{{ product.category.name }}</p>
-      <h1>{{ product.name }}</h1>
+      <div class="product-title-row">
+        <h1>{{ product.name }}</h1>
+        {% include "partials/favorite_button.html" with big=True %}
+      </div>
+      {# Stars + "12 reviews", links down to the reviews section #}
+      <a href="#reviews" class="product-rating-link">
+        {% if product.rating_count %}
+          {% include "partials/stars.html" with value=product.rating_average %}
+          <span>{{ product.rating_average|floatformat:1 }}</span>
+          <span class="muted">{% blocktranslate count n=product.rating_count %}({{ n }} review){% plural %}({{ n }} reviews){% endblocktranslate %}</span>
+        {% else %}
+          <span class="muted">{% translate "No reviews yet — write the first one" %}</span>
+        {% endif %}
+      </a>
       <p class="product-price">{{ product.price|money }}</p>
 
       {% comment %}
@@ -106,6 +119,8 @@
       {% endif %}
     </div>
   </div>
+
+  {% include "reviews/section.html" %}
 
   {% if related_products %}
     <section class="section" style="padding-top:0" aria-labelledby="related-title">

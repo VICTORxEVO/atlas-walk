@@ -3,12 +3,15 @@ Views = Python functions that answer a web request.
 They get data from the database and pass it to a template (HTML).
 """
 import math
+from collections import Counter
 
 from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
+
+from reviews.forms import ReviewForm
 
 from .forms import ProductFilterForm
 from .models import Category, Product, ProductVariant
@@ -79,8 +82,15 @@ def apply_filters(products, data):
         products = products.filter(**variant_conditions).distinct()
 
     sort = data.get('sort') or 'newest'
-    order = {'newest': '-created_at', 'price': 'price', '-price': '-price', 'name': 'name'}[sort]
-    return products.order_by(order, 'pk')
+    order = {
+        'newest': ['-created_at'],
+        'price': ['price'],
+        '-price': ['-price'],
+        'name': ['name'],
+        # Best average first; with equal stars, the one with more reviews wins
+        'rating': ['-rating_average', '-rating_count'],
+    }[sort]
+    return products.order_by(*order, 'pk')
 
 
 PRICE_STEP = 10  # the price filter moves by 10 MAD
@@ -136,7 +146,37 @@ def product_list(request, category_slug=None):
     })
 
 
-def product_detail(request, slug):
+def review_context(request, product, review_form=None):
+    """Everything the reviews section of the product page needs."""
+    reviews = list(product.reviews.select_related('user'))  # newest first
+
+    own_review = None
+    if request.user.is_authenticated:
+        own_review = next((r for r in reviews if r.user_id == request.user.id), None)
+        if own_review:
+            # Your own review is shown first
+            reviews.remove(own_review)
+            reviews.insert(0, own_review)
+        if review_form is None:
+            # Pre-filled with your review if you already wrote one
+            review_form = ReviewForm(instance=own_review)
+
+    # How many 5★, 4★, ... 1★ reviews, with a % for the little bars
+    counts = Counter(r.rating for r in reviews)
+    total = len(reviews)
+    breakdown = [
+        {'stars': stars, 'count': counts[stars], 'percent': round(counts[stars] * 100 / total) if total else 0}
+        for stars in range(5, 0, -1)
+    ]
+    return {
+        'reviews': reviews,
+        'own_review': own_review,
+        'review_form': review_form,
+        'rating_breakdown': breakdown,
+    }
+
+
+def product_detail(request, slug, review_form=None):
     # Find the product by its slug, or show a 404 "not found" page
     product = get_object_or_404(_products_for_cards(), slug=slug)
     variants = list(product.variants.all())
@@ -176,4 +216,5 @@ def product_detail(request, slug):
         },
         'related_products': related,
         'current_category': product.category,
+        **review_context(request, product, review_form),
     })

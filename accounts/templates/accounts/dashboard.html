@@ -35,8 +35,21 @@
         <p class="muted">{% translate "Your order history will appear here after checkout (coming in step 8)." %}</p>
       </section>
       <section class="account-card">
-        <h2>{% translate "Favorites" %}</h2>
-        <p class="muted">{% translate "Products you save will appear here (coming in step 7)." %}</p>
+        <div class="account-card-head">
+          <h2>{% translate "Favorites" %}</h2>
+          {% if favorite_count %}<a class="link-arrow" href="{% url 'favorites:list' %}">{% translate "See all" %} ({{ favorite_count }})</a>{% endif %}
+        </div>
+        {% if favorite_products %}
+          <div class="fav-thumbs">
+            {% for product in favorite_products %}
+              <a href="{{ product.get_absolute_url }}" title="{{ product.name }}">
+                {% with image=product.main_image %}{% if image %}<img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">{% endif %}{% endwith %}
+              </a>
+            {% endfor %}
+          </div>
+        {% else %}
+          <p class="muted">{% translate "Tap the ♥ on any product to save it here." %}</p>
+        {% endif %}
       </section>
       <section class="account-card">
         <h2>{% translate "Security" %}</h2>

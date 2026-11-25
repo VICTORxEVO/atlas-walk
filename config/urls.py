@@ -19,6 +19,8 @@ urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
     path('cart/', include('cart.urls')),
     path('account/', include('accounts.urls')),
+    path('favorites/', include('favorites.urls')),
+    path('reviews/', include('reviews.urls')),
     path('', include('catalog.urls')),
 )
 

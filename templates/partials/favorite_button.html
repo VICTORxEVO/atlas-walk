@@ -1,0 +1,21 @@
+{% load i18n %}
+{% comment %}
+  The ♥ button. A real POST form, so it works without JavaScript; main.js
+  makes it instant (no page reload).
+  aria-pressed tells screen readers if the button is "on" (saved) or "off".
+  Usage: {% include "partials/favorite_button.html" with product=product %}
+         Add  big=True  for the large square button on the product page.
+{% endcomment %}
+<form method="post" action="{% url 'favorites:toggle' product.id %}"
+      class="fav-form{% if big %} fav-form--big{% endif %}" data-fav-form data-product="{{ product.id }}">
+  {% csrf_token %}
+  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <button type="submit" class="fav-btn" data-fav-button
+          aria-pressed="{% if product.id in favorite_ids %}true{% else %}false{% endif %}"
+          aria-label="{% blocktranslate with name=product.name %}Save {{ name }} to favorites{% endblocktranslate %}"
+          title="{% translate 'Save to favorites' %}">
+    <svg width="20" height="20" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1.9" stroke-linejoin="round" aria-hidden="true">
+      <path d="M12 20.5s-7.5-4.6-9.2-9.6C1.6 7.3 3.8 4 7.2 4c2 0 3.6 1.1 4.8 2.8C13.2 5.1 14.8 4 16.8 4c3.4 0 5.6 3.3 4.4 6.9-1.7 5-9.2 9.6-9.2 9.6Z"/>
+    </svg>
+  </button>
+</form>

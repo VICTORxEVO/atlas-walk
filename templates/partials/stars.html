@@ -1,0 +1,9 @@
+{% load i18n %}
+{% comment %}
+  Five stars, filled up to "value" (e.g. 4.3 → 4 full stars and a bit).
+  CSS paints ★★★★★ with a color gradient that stops at value/5 of the width.
+  stringformat (not floatformat) because CSS needs "4.30", never "4,30" in French.
+  Usage: {% include "partials/stars.html" with value=product.rating_average %}
+{% endcomment %}
+<span class="stars{% if small %} stars--small{% endif %}" style="--rating: {{ value|stringformat:'.2f' }}"
+      role="img" aria-label="{% blocktranslate with n=value|floatformat:1 %}{{ n }} out of 5 stars{% endblocktranslate %}"></span>

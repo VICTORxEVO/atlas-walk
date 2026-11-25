@@ -112,6 +112,12 @@ class Product(TimeStampedModel):
     )
     is_featured = models.BooleanField(_('featured on home page'), default=False)
 
+    # Rating summary, saved on the product so lists and "Top rated" sorting
+    # don't have to count all reviews on every page. Kept up to date by
+    # update_rating(), which runs each time a review is saved or deleted.
+    rating_average = models.FloatField(_('average rating'), default=0, editable=False)
+    rating_count = models.PositiveIntegerField(_('number of reviews'), default=0, editable=False)
+
     objects = ProductQuerySet.as_manager()
 
     class Meta:
@@ -139,6 +145,14 @@ class Product(TimeStampedModel):
     def get_absolute_url(self):
         # The product page URL; the page itself is built in step 3
         return reverse('catalog:product_detail', args=[self.slug])
+
+    def update_rating(self):
+        """Recalculate the average stars and the number of reviews."""
+        stats = self.reviews.aggregate(average=models.Avg('rating'), count=models.Count('id'))
+        self.rating_average = round(stats['average'] or 0, 2)
+        self.rating_count = stats['count']
+        # update_fields: only write these two columns
+        self.save(update_fields=['rating_average', 'rating_count'])
 
     @property
     def main_image(self):

@@ -22,6 +22,7 @@ pip install -r requirements.txt
 python manage.py migrate
 python manage.py seed_products        # sample categories, sizes, colors, products
 python manage.py load_sample_photos   # free Unsplash photos for the samples
+python manage.py seed_reviews         # demo customer reviews and star ratings
 python manage.py createsuperuser      # your admin account
 python manage.py runserver
 ```

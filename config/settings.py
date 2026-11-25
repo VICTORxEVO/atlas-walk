@@ -46,6 +46,8 @@ INSTALLED_APPS = [
     'catalog',
     'cart',
     'accounts',
+    'favorites',
+    'reviews',
 ]
 
 # Accounts: log in with email (or username for the admin)
@@ -88,6 +90,7 @@ TEMPLATES = [
                 'django.contrib.messages.context_processors.messages',
                 'catalog.context_processors.navigation',
                 'cart.context_processors.cart_count',
+                'favorites.context_processors.favorites',
             ],
         },
     },

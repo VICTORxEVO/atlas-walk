@@ -20,6 +20,7 @@ class ProductFilterForm(forms.Form):
         ('price', _('Price: low to high')),
         ('-price', _('Price: high to low')),
         ('name', _('Name: A to Z')),
+        ('rating', _('Top rated')),
     ]
 
     q = forms.CharField(label=_('Search'), required=False, max_length=100)
