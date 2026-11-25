@@ -1,6 +1,7 @@
 from django import forms
 from django.contrib.auth import get_user_model
 from django.contrib.auth.forms import AuthenticationForm, UserCreationForm
+from django.core.validators import MaxLengthValidator
 from django.db.models import Q
 from django.utils.translation import gettext_lazy as _
 
@@ -15,7 +16,8 @@ class SignUpForm(UserCreationForm):
     """
 
     first_name = forms.CharField(label=_('First name'), max_length=150)
-    email = forms.EmailField(label=_('Email'))
+    # max 150: the email is also saved as the username, which allows 150 characters
+    email = forms.EmailField(label=_('Email'), max_length=150)
 
     class Meta:
         model = User
@@ -62,6 +64,10 @@ class ProfileForm(forms.ModelForm):
         super().__init__(*args, **kwargs)
         self.fields['email'].required = True
         self.fields['first_name'].required = True
+        if '@' in self.instance.username:
+            # Same limit as at sign up, because the email is copied into the username
+            self.fields['email'].validators.append(MaxLengthValidator(150))
+            self.fields['email'].widget.attrs['maxlength'] = 150
 
     def clean_email(self):
         email = self.cleaned_data['email'].strip().lower()

@@ -96,6 +96,28 @@ class AccountTests(TestCase):
         user.refresh_from_db()
         self.assertEqual((user.last_name, user.email, user.username), ('Amrani', 'new@example.com', 'new@example.com'))
 
+    def test_failed_profile_update_does_not_show_unsaved_name(self):
+        # Bug found in review: a form with an error used to change the header name anyway
+        self.client.force_login(self.make_user())
+        response = self.client.post(reverse('accounts:dashboard'), {
+            'first_name': 'Hacker', 'last_name': '', 'email': 'not-an-email'})
+        self.assertEqual(response.status_code, 200)
+        header_link = re.search(r'class="account-link">(.*?)</a>', response.content.decode(), re.S).group(1)
+        self.assertIn('Sara', header_link)
+        self.assertNotIn('Hacker', header_link)
+        self.assertEqual(User.objects.get().first_name, 'Sara')
+
+    def test_signup_refuses_email_longer_than_username_limit(self):
+        long_email = 'a' * 145 + '@example.com'  # 157 characters, but username max is 150
+        response = self.signup(email=long_email)
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual(User.objects.count(), 0)
+
+    def test_signup_page_has_password_meter_and_match_check(self):
+        response = self.client.get(reverse('accounts:signup'))
+        self.assertContains(response, 'data-pw-meter')
+        self.assertContains(response, 'data-pw-match')
+
     def test_header_shows_first_name_when_logged_in(self):
         self.client.force_login(self.make_user())
         self.assertContains(self.client.get(reverse('catalog:home')), 'Sara')

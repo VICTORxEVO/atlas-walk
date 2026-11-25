@@ -6,7 +6,7 @@ password reset (django.contrib.auth.views). We reuse them in urls.py and only
 write the two that don't exist: sign up and the account page.
 """
 from django.contrib import messages
-from django.contrib.auth import login
+from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
@@ -21,7 +21,8 @@ def signup(request):
 
     # ?next=/en/cart/ -> go back there after signing up (only our own pages)
     next_url = request.POST.get('next') or request.GET.get('next', '')
-    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()}):
+    if not url_has_allowed_host_and_scheme(next_url, allowed_hosts={request.get_host()},
+                                           require_https=request.is_secure()):
         next_url = ''
 
     if request.method == 'POST':
@@ -41,7 +42,11 @@ def signup(request):
 @login_required
 def dashboard(request):
     if request.method == 'POST':
-        form = ProfileForm(request.POST, instance=request.user)
+        # Edit a COPY of the user loaded from the database. A ModelForm copies the
+        # typed values onto its instance even when the form has errors, so editing
+        # request.user directly made the header show a name that was never saved.
+        user = get_user_model().objects.get(pk=request.user.pk)
+        form = ProfileForm(request.POST, instance=user)
         if form.is_valid():
             form.save()
             messages.success(request, _('Your details were saved.'))

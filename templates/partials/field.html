@@ -15,6 +15,21 @@
       </button>
     {% endif %}
   </div>
+  {% if field.name == 'password1' or field.name == 'new_password1' %}
+    {# Live strength bar (main.js). Only a hint: the server still checks the real rules. #}
+    <div class="pw-meter" data-pw-meter hidden
+         data-text-short="{% translate 'Too short (at least 8 characters)' %}"
+         data-text-weak="{% translate 'Weak' %}" data-text-fair="{% translate 'Fair' %}"
+         data-text-good="{% translate 'Good' %}" data-text-strong="{% translate 'Strong' %}"
+         data-text-label="{% translate 'Password strength:' %}">
+      <div class="pw-meter-bar" aria-hidden="true"><span></span><span></span><span></span><span></span></div>
+      <p class="pw-meter-text" aria-live="polite"></p>
+    </div>
+  {% elif field.name == 'password2' or field.name == 'new_password2' %}
+    {# Red / green message when you leave the "confirm password" box (main.js) #}
+    <p class="pw-match" data-pw-match hidden aria-live="polite"
+       data-text-ok="{% translate 'Passwords match' %}" data-text-bad="{% translate 'Passwords don’t match' %}"></p>
+  {% endif %}
   {% if field.help_text %}<div class="field-help">{{ field.help_text }}</div>{% endif %}
   {% for error in field.errors %}<p class="field-error">{{ error }}</p>{% endfor %}
 </div>

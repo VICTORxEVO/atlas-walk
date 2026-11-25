@@ -658,6 +658,33 @@ p { margin: 0 0 1em; }
 .field-help { font-size: 12px; color: var(--muted); margin-top: 6px; }
 .field-help ul { margin: 0; padding-inline-start: 18px; }
 .field-error { font-size: 13px; color: var(--clay); margin: 6px 0 0; }
+
+/* Password strength bar: 4 segments, filled and colored by data-level (0–4) */
+.pw-meter { margin-top: 8px; }
+.pw-meter-bar { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.pw-meter-bar span { height: 5px; border-radius: 3px; background: var(--border); transition: background .25s; }
+.pw-meter-text { margin: 6px 0 0; font-size: 12px; font-weight: 600; color: var(--pw-color, var(--muted)); }
+.pw-meter[data-level="0"] { --pw-color: #C2412D; --pw-fill: 1; }
+.pw-meter[data-level="1"] { --pw-color: #C2412D; }
+.pw-meter[data-level="2"] { --pw-color: #C9852B; }
+.pw-meter[data-level="3"] { --pw-color: #7E9A3C; }
+.pw-meter[data-level="4"] { --pw-color: #3E7D3A; }
+/* Fill the first N segments, where N = the level */
+.pw-meter[data-level="1"] .pw-meter-bar span:nth-child(-n+1),
+.pw-meter[data-level="2"] .pw-meter-bar span:nth-child(-n+2),
+.pw-meter[data-level="3"] .pw-meter-bar span:nth-child(-n+3),
+.pw-meter[data-level="4"] .pw-meter-bar span { background: var(--pw-color); }
+.pw-meter[data-level="0"] .pw-meter-bar span:first-child { background: #E9B9AE; }
+
+/* "Confirm password" box: green when it matches, red when it doesn't */
+.pw-match { margin: 6px 0 0; font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 6px; }
+.pw-match::before { font-size: 14px; }
+.field.is-match input { border-color: #3E7D3A; box-shadow: 0 0 0 3px rgba(62, 125, 58, .14); }
+.field.is-match .pw-match { color: #3E7D3A; }
+.field.is-match .pw-match::before { content: "✓"; }
+.field.is-mismatch input { border-color: #C2412D; box-shadow: 0 0 0 3px rgba(194, 65, 45, .14); }
+.field.is-mismatch .pw-match { color: #C2412D; }
+.field.is-mismatch .pw-match::before { content: "✕"; }
 .form-alert {
   margin: 0; padding: 12px 14px; border-radius: 12px;
   background: #F6E4DE; color: #7A2E1F; font-size: 14px;

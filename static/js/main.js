@@ -65,6 +65,81 @@ document.querySelectorAll('[data-password-toggle]').forEach((button) => {
   });
 });
 
+// ---------- Password strength bar ----------
+// Gives a score from 0 to 4 while you type. It copies the server's rules
+// (8+ characters, not only numbers, not too common, not like your name/email)
+// and adds points for length and for mixing kinds of characters.
+const COMMON_PASSWORDS = ['password', 'motdepasse', '123456', '12345678', 'qwerty', 'azerty', 'abc123',
+  'letmein', 'welcome', 'admin', 'iloveyou', 'football', 'morocco', 'maroc'];
+
+function passwordScore(password, personalWords) {
+  if (password.length < 8) return 0;
+  const lower = password.toLowerCase();
+  let score = 1;
+  if (password.length >= 12) score += 1;
+  if (/[a-z]/.test(password) && /[A-Z]/.test(password)) score += 1;
+  if (/\d/.test(password)) score += 1;
+  if (/[^A-Za-z0-9]/.test(password)) score += 1;
+
+  // Things that make a password easy to guess: cap the score at "Weak"
+  const onlyDigits = /^\d+$/.test(password);
+  const common = COMMON_PASSWORDS.some((word) => lower.includes(word));
+  const repeated = /^(.)\1+$/.test(password);              // "aaaaaaaa"
+  const personal = personalWords.some((word) => word.length >= 3 && lower.includes(word));
+  if (onlyDigits || common || repeated || personal) score = 1;
+
+  return Math.min(score, 4);
+}
+
+document.querySelectorAll('[data-pw-meter]').forEach((meter) => {
+  const form = meter.closest('form');
+  const input = meter.closest('.field').querySelector('input');
+  const text = meter.querySelector('.pw-meter-text');
+  const levels = ['short', 'weak', 'fair', 'good', 'strong'];
+
+  // Your first name and the part of your email before "@" (sign up page only)
+  const personalWords = () => ['first_name', 'email']
+    .map((name) => form.elements[name]?.value.toLowerCase().split('@')[0].trim() || '');
+
+  const update = () => {
+    meter.hidden = input.value === '';
+    const score = passwordScore(input.value, personalWords());
+    meter.dataset.level = score;
+    const word = meter.dataset[`text${levels[score][0].toUpperCase()}${levels[score].slice(1)}`];
+    text.textContent = score === 0 ? word : `${meter.dataset.textLabel} ${word}`;
+  };
+  input.addEventListener('input', update);
+});
+
+// ---------- "Confirm password" box: red if different, green if the same ----------
+document.querySelectorAll('[data-pw-match]').forEach((message) => {
+  const field = message.closest('.field');
+  const confirmInput = field.querySelector('input');
+  const form = field.closest('form');
+  const firstInput = form.querySelector('[data-pw-meter]')?.closest('.field').querySelector('input');
+  if (!firstInput) return;
+  let checked = false; // only start judging once you have left the box once
+
+  const check = () => {
+    if (!checked) return;
+    if (confirmInput.value === '') {
+      message.hidden = true;
+      field.classList.remove('is-match', 'is-mismatch');
+      return;
+    }
+    const same = confirmInput.value === firstInput.value;
+    message.hidden = false;
+    message.textContent = same ? message.dataset.textOk : message.dataset.textBad;
+    field.classList.toggle('is-match', same);
+    field.classList.toggle('is-mismatch', !same);
+  };
+
+  // "blur" = you leave the box. After that, it updates live while you fix it.
+  confirmInput.addEventListener('blur', () => { checked = true; check(); });
+  confirmInput.addEventListener('input', check);
+  firstInput.addEventListener('input', check); // changing the first password re-checks too
+});
+
 // Django messages (shown after a normal form submit) also disappear by themselves
 document.querySelectorAll('[data-toasts] .toast').forEach((toast) => {
   setTimeout(() => toast.classList.add('is-leaving'), 5000);
