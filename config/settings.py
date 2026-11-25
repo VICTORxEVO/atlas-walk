@@ -11,6 +11,7 @@ https://docs.djangoproject.com/en/5.2/ref/settings/
 """
 
 import os
+from decimal import Decimal
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
@@ -43,6 +44,7 @@ INSTALLED_APPS = [
     'django.contrib.staticfiles',
     # Our own apps
     'catalog',
+    'cart',
 ]
 
 MIDDLEWARE = [
@@ -73,6 +75,7 @@ TEMPLATES = [
                 'django.contrib.auth.context_processors.auth',
                 'django.contrib.messages.context_processors.messages',
                 'catalog.context_processors.navigation',
+                'cart.context_processors.cart_count',
             ],
         },
     },
@@ -145,6 +148,9 @@ MEDIA_ROOT = BASE_DIR / 'media'
 
 # Store settings
 CURRENCY = 'MAD'
+FREE_SHIPPING_THRESHOLD = Decimal('500')  # free delivery from this subtotal
+SHIPPING_COST = Decimal('30')             # delivery price below it
+CART_MAX_QUANTITY = 10                    # max pieces of one item per order
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

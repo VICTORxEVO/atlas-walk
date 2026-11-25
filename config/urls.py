@@ -17,6 +17,7 @@ urlpatterns = [
 # URLs that get a language prefix: /en/..., /fr/..., /ar/...
 urlpatterns += i18n_patterns(
     path('admin/', admin.site.urls),
+    path('cart/', include('cart.urls')),
     path('', include('catalog.urls')),
 )
 

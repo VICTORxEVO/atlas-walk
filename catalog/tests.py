@@ -72,6 +72,13 @@ class ProductPageTests(CatalogTestData):
         self.assertContains(response, 'Trail Tee')
         self.assertContains(response, '249.00 MAD')
 
+    def test_no_template_comments_leak_into_pages(self):
+        # A {# ... #} comment written over several lines is shown as text by Django
+        for url in [reverse('catalog:home'), reverse('catalog:product_list'),
+                    self.product.get_absolute_url(), reverse('cart:detail')]:
+            with self.subTest(url=url):
+                self.assertNotContains(self.client.get(url), '{#')
+
     def test_inactive_product_page_is_404(self):
         self.product.is_active = False
         self.product.save()

@@ -72,13 +72,22 @@
             </button>
           {% endfor %}
         </form>
-        {# The cart is built in step 5 #}
-        <a href="#" class="icon-link" aria-label="{% translate 'Cart' %}">
+        {# Cart icon with the number of items (JavaScript updates the badge after "Add to cart") #}
+        <a href="{% url 'cart:detail' %}" class="icon-link cart-link" data-cart-link>
           <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+          <span class="visually-hidden">{% translate "Cart" %}:</span>
+          <span class="cart-badge" data-cart-badge {% if not cart_count %}hidden{% endif %}>{{ cart_count }}</span>
         </a>
       </div>
     </div>
   </header>
+
+  {# Toasts: small pop-up messages ("Added to your cart"). Django messages appear here too. #}
+  <div class="toasts" data-toasts aria-live="polite">
+    {% for message in messages %}
+      <div class="toast toast--{{ message.tags }}" role="status">{{ message }}</div>
+    {% endfor %}
+  </div>
 
   <main id="main">
     {% block content %}{% endblock %}

@@ -4,6 +4,7 @@ They get data from the database and pass it to a template (HTML).
 """
 import math
 
+from django.conf import settings
 from django.core.paginator import Paginator
 from django.db.models import Count, Max, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
@@ -160,6 +161,7 @@ def product_detail(request, slug):
         'colors': colors,
         'sizes': sizes,
         'variant_data': variant_data,
+        'cart_max_quantity': settings.CART_MAX_QUANTITY,
         # Texts the JavaScript shows, translated here in Python
         'js_texts': {
             'selectSize': _('Select a size'),
@@ -168,6 +170,9 @@ def product_detail(request, slug):
             'inStock': _('In stock'),
             'fewLeft': _('Only __N__ left'),
             'unavailable': _('Not available in this color'),
+            'adding': _('Adding…'),
+            'viewCart': _('View cart'),
+            'error': _('Something went wrong. Please try again.'),
         },
         'related_products': related,
         'current_category': product.category,

@@ -1,0 +1,114 @@
+{% extends "base.html" %}
+{% load i18n static store_tags %}
+
+{% block title %}{% translate "Your cart" %}{% endblock %}
+
+{% block content %}
+<div class="container cart-page" data-cart-page>
+  <header class="page-head">
+    <h1>{% translate "Your cart" %}</h1>
+    <p data-cart-count-text>
+      {% blocktranslate count n=cart|length %}{{ n }} item{% plural %}{{ n }} items{% endblocktranslate %}
+    </p>
+  </header>
+
+  {# Shown when the cart is empty (JavaScript also shows it after removing the last item) #}
+  <div class="cart-empty" data-cart-empty {% if lines %}hidden{% endif %}>
+    <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M6 7h12l-1 13H7L6 7Z"/><path d="M9 7a3 3 0 0 1 6 0"/></svg>
+    <h2>{% translate "Your cart is empty" %}</h2>
+    <p>{% translate "Find something for your next run or walk." %}</p>
+    <a href="{% url 'catalog:product_list' %}" class="btn">{% translate "Start shopping" %}</a>
+  </div>
+
+  {% if lines %}
+  <div class="cart-layout" data-cart-content>
+    {# ---------- Items ---------- #}
+    <ul class="cart-lines" role="list">
+      {% for line in lines %}
+        {% with product=line.product variant=line.variant %}
+        <li class="cart-line" data-cart-line data-variant="{{ variant.id }}">
+          <a href="{{ product.get_absolute_url }}" class="cart-line-media">
+            {% if product.main_image %}
+              <img src="{{ product.main_image.image.url }}" alt="{{ product.name }}" loading="lazy">
+            {% else %}
+              <div class="img-placeholder">{% include "partials/logo_mark.html" %}</div>
+            {% endif %}
+          </a>
+
+          <div class="cart-line-info">
+            <a href="{{ product.get_absolute_url }}" class="cart-line-name">{{ product.name }}</a>
+            <p class="cart-line-details">
+              <span class="swatch-dot" style="background: {{ variant.color.hex_code }}"></span>
+              {{ variant.color.name }} · {% translate "Size" %} {{ variant.size.name }}
+            </p>
+            <p class="cart-line-unit">{{ line.unit_price|money }}</p>
+            <p class="cart-line-note" data-line-note aria-live="polite"></p>
+          </div>
+
+          {# Quantity: a normal form (works without JS); JavaScript turns it into instant +/- #}
+          <form method="post" action="{% url 'cart:update' variant.id %}" class="qty-stepper" data-qty-form>
+            {% csrf_token %}
+            <button type="submit" name="step" value="-1" data-step="-1"
+                    aria-label="{% translate 'Decrease quantity' %}">−</button>
+            <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.max_quantity }}"
+                   aria-label="{% translate 'Quantity' %}" data-qty-input>
+            <button type="submit" name="step" value="1" data-step="1"
+                    {% if line.quantity >= line.max_quantity %}disabled{% endif %}
+                    aria-label="{% translate 'Increase quantity' %}">+</button>
+          </form>
+
+          <p class="cart-line-total" data-line-total>{{ line.total|money }}</p>
+
+          <form method="post" action="{% url 'cart:remove' variant.id %}" class="cart-line-remove" data-remove-form>
+            {% csrf_token %}
+            <button type="submit" aria-label="{% blocktranslate with name=product.name %}Remove {{ name }}{% endblocktranslate %}">
+              <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" aria-hidden="true"><path d="M4 7h16M10 11v6M14 11v6M6 7l1 13h10l1-13M9 7V4h6v3"/></svg>
+            </button>
+          </form>
+        </li>
+        {% endwith %}
+      {% endfor %}
+    </ul>
+
+    {# ---------- Summary ---------- #}
+    <aside class="cart-summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">{% translate "Order summary" %}</h2>
+
+      {# Free delivery progress bar #}
+      <div class="free-ship" data-free-ship>
+        <p data-free-ship-text>
+          {% if cart.free_shipping_remaining %}
+            {% blocktranslate with amount=cart.free_shipping_remaining|money %}Add <strong>{{ amount }}</strong> more for free delivery{% endblocktranslate %}
+          {% else %}
+            {% translate "You get free delivery!" %}
+          {% endif %}
+        </p>
+        <div class="free-ship-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ cart.free_shipping_progress }}">
+          <span data-free-ship-bar style="width: {{ cart.free_shipping_progress }}%"></span>
+        </div>
+      </div>
+
+      <dl class="summary-rows">
+        <div><dt>{% translate "Subtotal" %}</dt><dd data-summary="subtotal">{{ cart.subtotal|money }}</dd></div>
+        <div><dt>{% translate "Delivery" %}</dt><dd data-summary="shipping">{% if cart.shipping %}{{ cart.shipping|money }}{% else %}{% translate "Free" %}{% endif %}</dd></div>
+        <div class="summary-total"><dt>{% translate "Total" %}</dt><dd data-summary="total">{{ cart.total|money }}</dd></div>
+      </dl>
+
+      {# Checkout is built in step 8 #}
+      <button type="button" class="btn btn--block" disabled title="{% translate 'Coming soon' %}">
+        {% translate "Checkout" %}
+      </button>
+      <p class="summary-note">{% translate "Checkout opens soon (test payments with Stripe)." %}</p>
+      <a href="{% url 'catalog:product_list' %}" class="link-arrow summary-continue">{% translate "Continue shopping" %}</a>
+    </aside>
+  </div>
+  {% endif %}
+</div>
+
+{# Texts for JavaScript, translated by Django #}
+{{ cart_js_texts|json_script:"cart-texts" }}
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'js/cart.js' %}" defer></script>
+{% endblock %}

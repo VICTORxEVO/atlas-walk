@@ -71,13 +71,57 @@ if (form) {
     stockNote.classList.toggle('is-low', isLow);
     addButton.disabled = false;
     addButton.textContent = texts.add;
+
+    // The quantity can't go above the stock of the chosen size/color
+    qtyInput.max = Math.min(variant.stock, maxPerOrder);
+    if (Number(qtyInput.value) > Number(qtyInput.max)) qtyInput.value = qtyInput.max;
   }
+
+  // ---------- 3. Quantity − / + ----------
+  const qtyInput = form.querySelector('input[name="quantity"]');
+  const maxPerOrder = Number(qtyInput.max);
+
+  form.querySelectorAll('[data-product-qty] [data-step]').forEach((button) => {
+    button.addEventListener('click', () => {
+      const next = Number(qtyInput.value) + Number(button.dataset.step);
+      qtyInput.value = Math.min(Math.max(next, 1), Number(qtyInput.max));
+    });
+  });
 
   form.addEventListener('change', update);
 
-  // The cart is built in step 5. For now, don't reload the page.
-  form.addEventListener('submit', (event) => {
-    event.preventDefault();
+  // ---------- 4. Add to cart without reloading the page ----------
+  form.addEventListener('submit', async (event) => {
+    event.preventDefault(); // stop the normal form submit (page reload)
+    addButton.disabled = true;
+    addButton.textContent = texts.adding;
+
+    try {
+      // fetch() sends the form in the background. FormData collects all the
+      // fields, including the hidden CSRF token Django needs.
+      const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form),
+        headers: { Accept: 'application/json' }, // ask the server for JSON
+      });
+      const data = await response.json();
+
+      if (data.ok) {
+        AtlasWalk.setCartCount(data.summary.count);
+        AtlasWalk.toast(data.message, {
+          image: data.item.image,
+          title: data.item.name,
+          details: `${data.item.details} · ${data.item.price}`,
+          link: { href: document.querySelector('[data-cart-link]').href, label: texts.viewCart },
+        });
+        qtyInput.value = 1;
+      } else {
+        AtlasWalk.toast(data.message, { type: 'error' });
+      }
+    } catch (error) {
+      AtlasWalk.toast(texts.error, { type: 'error' });
+    }
+    update(); // turn the button back on with the right text
   });
 
   update(); // run once when the page loads

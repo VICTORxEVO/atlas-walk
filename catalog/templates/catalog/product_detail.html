@@ -45,8 +45,15 @@
       <h1>{{ product.name }}</h1>
       <p class="product-price">{{ product.price|money }}</p>
 
-      {# The form will send the chosen variant to the cart in step 5 #}
-      <form id="add-to-cart-form" data-variant-form>
+      {% comment %}
+        Sends product + size + color + quantity to the cart.
+        method="post" + csrf_token: forms that CHANGE data must use POST with a CSRF
+        token, which proves the request really comes from our own page.
+        (Note: {# #} comments only work on ONE line; use comment tags for several.)
+      {% endcomment %}
+      <form id="add-to-cart-form" method="post" action="{% url 'cart:add' %}" data-variant-form>
+        {% csrf_token %}
+        <input type="hidden" name="product" value="{{ product.id }}">
         <fieldset class="option-group">
           <legend class="option-label">{% translate "Color" %}: <span data-color-name>{{ colors.0.name }}</span></legend>
           <div class="color-options">
@@ -72,9 +79,18 @@
 
         <p class="stock-note" data-stock-note aria-live="polite"></p>
 
-        <button type="submit" class="btn btn--block" data-add-button disabled>
-          {% translate "Select a size" %}
-        </button>
+        <div class="buy-row">
+          <div class="qty-stepper qty-stepper--lg" data-product-qty>
+            <button type="button" data-step="-1" aria-label="{% translate 'Decrease quantity' %}">−</button>
+            <input type="number" name="quantity" value="1" min="1" max="{{ cart_max_quantity }}"
+                   aria-label="{% translate 'Quantity' %}">
+            <button type="button" data-step="1" aria-label="{% translate 'Increase quantity' %}">+</button>
+          </div>
+          {# Enabled in HTML so it works without JavaScript; product.js disables it until a size is chosen #}
+          <button type="submit" class="btn btn--block" data-add-button>
+            {% translate "Add to cart" %}
+          </button>
+        </div>
       </form>
 
       <ul class="product-perks">
