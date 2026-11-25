@@ -189,6 +189,15 @@ class SearchAndFilterTests(CatalogTestData):
             ['Trail Tee', 'Wind Jacket'],
         )
 
+    def test_price_slider_goes_by_10_up_to_the_most_expensive_product(self):
+        # Most expensive product is 549 MAD -> slider ends at 550
+        response = self.client.get(reverse('catalog:product_list'), {'min_price': 250})
+        self.assertEqual(response.context['price_step'], 10)
+        self.assertEqual(response.context['price_ceiling'], 550)
+        self.assertEqual(response.context['price_low'], 250)
+        self.assertEqual(response.context['price_high'], 550)  # no max -> handle at the end
+        self.assertContains(response, 'step="10"')
+
     def test_filters_combine_with_category_page(self):
         url = reverse('catalog:product_list_by_category', args=['jackets'])
         response = self.client.get(url, {'size': self.size_m.pk})

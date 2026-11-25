@@ -2,8 +2,10 @@
 Views = Python functions that answer a web request.
 They get data from the database and pass it to a template (HTML).
 """
+import math
+
 from django.core.paginator import Paginator
-from django.db.models import Count, Prefetch, Q
+from django.db.models import Count, Max, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 
@@ -80,6 +82,28 @@ def apply_filters(products, data):
     return products.order_by(order, 'pk')
 
 
+PRICE_STEP = 10  # the price filter moves by 10 MAD
+
+
+def price_slider_context(data):
+    """
+    Numbers for the price slider: it goes from 0 to the most expensive
+    product, rounded UP to the next 10 MAD (e.g. 699 -> 700).
+    """
+    most_expensive = Product.objects.active().aggregate(top=Max('price'))['top'] or 0
+    ceiling = math.ceil(most_expensive / PRICE_STEP) * PRICE_STEP or PRICE_STEP
+
+    low = data.get('min_price')
+    high = data.get('max_price')
+    return {
+        'price_step': PRICE_STEP,
+        'price_ceiling': ceiling,
+        # Where the two slider handles start
+        'price_low': int(low) if low is not None else 0,
+        'price_high': min(int(high), ceiling) if high is not None else ceiling,
+    }
+
+
 def product_list(request, category_slug=None):
     products = _products_for_cards()
     category = None
@@ -105,6 +129,7 @@ def product_list(request, category_slug=None):
         'categories': categories,
         'total_count': Product.objects.active().count(),
         'form': form,
+        **price_slider_context(form.cleaned_data),
         'search_query': form.cleaned_data.get('q', ''),
         'active_filter_count': form.active_filters(),
     })

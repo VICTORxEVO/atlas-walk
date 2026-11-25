@@ -80,19 +80,32 @@
             </div>
           </fieldset>
 
-          <fieldset class="filter-block">
-            <legend>{% translate "Price (MAD)" %}</legend>
+          {# Price: a slider with two handles + two boxes, both moving by 10 MAD #}
+          <fieldset class="filter-block" data-price-filter data-ceiling="{{ price_ceiling }}">
+            <legend>{% translate "Price" %}</legend>
+
+            {# The sliders have no "name": only the number boxes below are sent #}
+            <div class="range-slider">
+              <div class="range-track"><div class="range-fill"></div></div>
+              <input type="range" min="0" max="{{ price_ceiling }}" step="{{ price_step }}"
+                     value="{{ price_low }}" data-range="min" aria-label="{% translate 'Minimum price' %}">
+              <input type="range" min="0" max="{{ price_ceiling }}" step="{{ price_step }}"
+                     value="{{ price_high }}" data-range="max" aria-label="{% translate 'Maximum price' %}">
+            </div>
+
             <div class="price-range">
-              <label>
-                <span class="visually-hidden">{% translate "Minimum price" %}</span>
-                <input type="number" name="min_price" min="0" step="1" inputmode="numeric"
-                       placeholder="{% translate 'Min' %}" value="{{ form.cleaned_data.min_price|default_if_none:''|floatformat:'-2' }}">
+              <label class="price-field">
+                <span class="price-field-label">{% translate "Min" %}</span>
+                <input type="number" name="min_price" min="0" max="{{ price_ceiling }}" step="{{ price_step }}"
+                       inputmode="numeric" placeholder="0" value="{{ form.cleaned_data.min_price|default_if_none:''|floatformat:'0' }}">
+                <span class="price-field-unit">{% translate "MAD" %}</span>
               </label>
-              <span aria-hidden="true">–</span>
-              <label>
-                <span class="visually-hidden">{% translate "Maximum price" %}</span>
-                <input type="number" name="max_price" min="0" step="1" inputmode="numeric"
-                       placeholder="{% translate 'Max' %}" value="{{ form.cleaned_data.max_price|default_if_none:''|floatformat:'-2' }}">
+              <span class="price-range-dash" aria-hidden="true"></span>
+              <label class="price-field">
+                <span class="price-field-label">{% translate "Max" %}</span>
+                <input type="number" name="max_price" min="0" max="{{ price_ceiling }}" step="{{ price_step }}"
+                       inputmode="numeric" placeholder="{{ price_ceiling }}" value="{{ form.cleaned_data.max_price|default_if_none:''|floatformat:'0' }}">
+                <span class="price-field-unit">{% translate "MAD" %}</span>
               </label>
             </div>
           </fieldset>
@@ -114,12 +127,16 @@
         </p>
         {# form="filter-form" links this menu to the filter form, even though it's not inside it #}
         <label class="sort-select">
-          <span>{% translate "Sort by" %}</span>
-          <select name="sort" form="filter-form" data-auto-submit>
+          <span class="sort-select-label">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M7 4v16M3 16l4 4 4-4M17 20V4M13 8l4-4 4 4"/></svg>
+            {% translate "Sort by" %}
+          </span>
+          <select name="sort" form="filter-form">
             {% for value, label in form.fields.sort.choices %}
               <option value="{{ value }}" {% if form.cleaned_data.sort == value %}selected{% endif %}>{{ label }}</option>
             {% endfor %}
           </select>
+          <svg class="sort-select-arrow" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m6 9 6 6 6-6"/></svg>
         </label>
       </div>
 

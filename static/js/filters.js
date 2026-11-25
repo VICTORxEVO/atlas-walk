@@ -33,7 +33,70 @@ if (filterForm) {
   });
 }
 
-// 3. Phones: show/hide the filter panel with the "Filters" button.
+// 3. Price slider: two handles + two boxes that always agree, in steps of 10 MAD.
+const priceFilter = document.querySelector('[data-price-filter]');
+
+if (priceFilter) {
+  const ceiling = Number(priceFilter.dataset.ceiling);
+  const minSlider = priceFilter.querySelector('[data-range="min"]');
+  const maxSlider = priceFilter.querySelector('[data-range="max"]');
+  const minBox = priceFilter.querySelector('input[name="min_price"]');
+  const maxBox = priceFilter.querySelector('input[name="max_price"]');
+  const fill = priceFilter.querySelector('.range-fill');
+  const STEP = Number(minSlider.step); // 10
+
+  const roundToStep = (value) => Math.round(value / STEP) * STEP;
+
+  // Color the bar between the two handles
+  function paintFill() {
+    fill.style.setProperty('--from', `${(minSlider.value / ceiling) * 100}%`);
+    fill.style.setProperty('--to', `${(maxSlider.value / ceiling) * 100}%`);
+  }
+
+  // Slider moved -> update the box (empty box = "no limit")
+  function onSliderInput(event) {
+    let low = Number(minSlider.value);
+    let high = Number(maxSlider.value);
+    // Handles can't cross: keep at least one step between them
+    if (low > high - STEP) {
+      if (event.target === minSlider) low = minSlider.value = high - STEP;
+      else high = maxSlider.value = low + STEP;
+    }
+    minBox.value = low > 0 ? low : '';
+    maxBox.value = high < ceiling ? high : '';
+    paintFill();
+  }
+
+  // Box typed in -> round to 10 MAD, keep inside 0..ceiling, move the slider
+  function onBoxChange(box, slider, emptyValue) {
+    if (box.value === '') {
+      slider.value = emptyValue;
+    } else {
+      const value = Math.min(Math.max(roundToStep(Number(box.value)), 0), ceiling);
+      box.value = value;
+      slider.value = value;
+    }
+    paintFill();
+  }
+
+  minSlider.addEventListener('input', onSliderInput);
+  maxSlider.addEventListener('input', onSliderInput);
+  minBox.addEventListener('change', () => onBoxChange(minBox, minSlider, 0));
+  maxBox.addEventListener('change', () => onBoxChange(maxBox, maxSlider, ceiling));
+
+  // Arrow keys in the boxes move by 10 (step="10"); start from the slider value if empty
+  [[minBox, minSlider], [maxBox, maxSlider]].forEach(([box, slider]) => {
+    box.addEventListener('keydown', (event) => {
+      if ((event.key === 'ArrowUp' || event.key === 'ArrowDown') && box.value === '') {
+        box.value = slider.value;
+      }
+    });
+  });
+
+  paintFill();
+}
+
+// 4. Phones: show/hide the filter panel with the "Filters" button.
 const filtersToggle = document.querySelector('.filters-toggle');
 const filterPanel = document.getElementById('filter-panel');
 
