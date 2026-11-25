@@ -1,0 +1,59 @@
+{% extends "base.html" %}
+{% load i18n store_tags %}
+
+{% block title %}{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}{% endblock %}
+
+{% block content %}
+<div class="container section" style="padding-top:0">
+  <header class="page-head">
+    <p><a href="{% url 'orders:list' %}" class="link-arrow">{% translate "← My orders" %}</a></p>
+    <h1>{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</h1>
+    <p class="muted">{% blocktranslate with date=order.created_at|date:"j F Y, H:i" %}Placed on {{ date }}{% endblocktranslate %}</p>
+  </header>
+
+  {# Progress: Paid -> Shipped -> Delivered #}
+  <ol class="order-progress" aria-label="{% translate 'Order status' %}">
+    <li class="is-done">{% translate "Paid" %}</li>
+    <li {% if order.status == 'shipped' or order.status == 'delivered' %}class="is-done"{% endif %}>{% translate "Shipped" %}</li>
+    <li {% if order.status == 'delivered' %}class="is-done"{% endif %}>{% translate "Delivered" %}</li>
+  </ol>
+
+  <div class="checkout-layout">
+    <section class="account-card" aria-labelledby="items-title">
+      <h2 id="items-title">{% translate "Items" %}</h2>
+      <ul class="checkout-items">
+        {% for item in order.items.all %}
+          <li>
+            <span class="checkout-item-media">
+              {% with image=item.product.main_image %}{% if image %}<img src="{{ image.image.url }}" alt="">{% endif %}{% endwith %}
+              <span class="checkout-item-qty">{{ item.quantity }}</span>
+            </span>
+            <span class="checkout-item-name">
+              {% if item.product and item.product.is_active %}
+                <a href="{{ item.product.get_absolute_url }}">{{ item.product_name }}</a>
+              {% else %}{{ item.product_name }}{% endif %}
+              <small>{{ item.size }} · {{ item.color }} · {{ item.unit_price|money }}</small>
+            </span>
+            <span>{{ item.line_total|money }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <dl class="summary-rows">
+        <div><dt>{% translate "Subtotal" %}</dt><dd>{{ order.subtotal|money }}</dd></div>
+        <div><dt>{% translate "Delivery" %}</dt><dd>{% if order.shipping %}{{ order.shipping|money }}{% else %}{% translate "Free" %}{% endif %}</dd></div>
+        <div class="summary-total"><dt>{% translate "Total paid" %}</dt><dd>{{ order.total|money }}</dd></div>
+      </dl>
+    </section>
+
+    <aside class="account-card">
+      <h2>{% translate "Delivery address" %}</h2>
+      <address class="order-address">
+        <strong>{{ order.full_name }}</strong><br>
+        {{ order.address }}<br>
+        {% if order.postal_code %}{{ order.postal_code }} {% endif %}{{ order.city }}<br>
+        <span dir="ltr">{{ order.phone }}</span>
+      </address>
+    </aside>
+  </div>
+</div>
+{% endblock %}

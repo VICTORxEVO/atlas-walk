@@ -31,8 +31,24 @@
     <div class="account-side">
       {# ---------- Shortcuts ---------- #}
       <section class="account-card">
-        <h2>{% translate "Orders" %}</h2>
-        <p class="muted">{% translate "Your order history will appear here after checkout (coming in step 8)." %}</p>
+        <div class="account-card-head">
+          <h2>{% translate "Orders" %}</h2>
+          {% if recent_orders %}<a class="link-arrow" href="{% url 'orders:list' %}">{% translate "See all" %}</a>{% endif %}
+        </div>
+        {% if recent_orders %}
+          <ul class="order-list order-list--compact">
+            {% for order in recent_orders %}
+              <li>
+                <a href="{{ order.get_absolute_url }}" class="order-row">
+                  <span class="order-row-main"><strong>{{ order.number }}</strong><span class="muted">{{ order.created_at|date:"j M Y" }}</span></span>
+                  <span class="status-pill status-pill--{{ order.status }}">{{ order.get_status_display }}</span>
+                </a>
+              </li>
+            {% endfor %}
+          </ul>
+        {% else %}
+          <p class="muted">{% translate "No orders yet. Your purchases will appear here." %}</p>
+        {% endif %}
       </section>
       <section class="account-card">
         <div class="account-card-head">

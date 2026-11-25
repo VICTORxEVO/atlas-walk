@@ -15,9 +15,14 @@ from decimal import Decimal
 from pathlib import Path
 
 from django.utils.translation import gettext_lazy as _
+from dotenv import load_dotenv
 
 # Build paths inside the project like this: BASE_DIR / 'subdir'.
 BASE_DIR = Path(__file__).resolve().parent.parent
+
+# Read secrets (like the Stripe key) from the private .env file into
+# os.environ. .env is in .gitignore, so it never goes to GitHub.
+load_dotenv(BASE_DIR / '.env')
 
 
 # Quick-start development settings - unsuitable for production
@@ -48,6 +53,7 @@ INSTALLED_APPS = [
     'accounts',
     'favorites',
     'reviews',
+    'orders',
 ]
 
 # Accounts: log in with email (or username for the admin)
@@ -166,6 +172,11 @@ CURRENCY = 'MAD'
 FREE_SHIPPING_THRESHOLD = Decimal('500')  # free delivery from this subtotal
 SHIPPING_COST = Decimal('30')             # delivery price below it
 CART_MAX_QUANTITY = 10                    # max pieces of one item per order
+
+# Stripe payments (TEST mode keys start with sk_test_ / whsec_).
+# They come from .env, see .env.example. Empty = checkout shows "not set up".
+STRIPE_SECRET_KEY = os.environ.get('STRIPE_SECRET_KEY', '')
+STRIPE_WEBHOOK_SECRET = os.environ.get('STRIPE_WEBHOOK_SECRET', '')
 
 # Default primary key field type
 # https://docs.djangoproject.com/en/5.2/ref/settings/#default-auto-field

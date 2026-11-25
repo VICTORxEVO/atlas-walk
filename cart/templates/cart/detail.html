@@ -94,11 +94,14 @@
         <div class="summary-total"><dt>{% translate "Total" %}</dt><dd data-summary="total">{{ cart.total|money }}</dd></div>
       </dl>
 
-      {# Checkout is built in step 8 #}
-      <button type="button" class="btn btn--block" disabled title="{% translate 'Coming soon' %}">
-        {% translate "Checkout" %}
-      </button>
-      <p class="summary-note">{% translate "Checkout opens soon (test payments with Stripe)." %}</p>
+      {# Visitors are asked to sign in first (checkout needs an account); the cart is kept #}
+      <a href="{% url 'orders:checkout' %}" class="btn btn--block">
+        {% if user.is_authenticated %}{% translate "Checkout" %}{% else %}{% translate "Sign in to check out" %}{% endif %}
+      </a>
+      <p class="summary-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        {% translate "Secure payment with Stripe (test mode)" %}
+      </p>
       <a href="{% url 'catalog:product_list' %}" class="link-arrow summary-continue">{% translate "Continue shopping" %}</a>
     </aside>
   </div>

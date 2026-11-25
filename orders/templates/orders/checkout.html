@@ -1,0 +1,79 @@
+{% extends "base.html" %}
+{% load i18n store_tags %}
+
+{% block title %}{% translate "Checkout" %}{% endblock %}
+
+{% block content %}
+<div class="container">
+  <header class="page-head">
+    <h1>{% translate "Checkout" %}</h1>
+    {# Steps: where the customer is in the buying process #}
+    <ol class="checkout-steps" aria-label="{% translate 'Progress' %}">
+      <li class="is-done"><a href="{% url 'cart:detail' %}">{% translate "Cart" %}</a></li>
+      <li class="is-current" aria-current="step">{% translate "Delivery" %}</li>
+      <li>{% translate "Payment" %}</li>
+    </ol>
+  </header>
+
+  {% if not payments_ready %}
+    <p class="form-alert" role="alert">
+      {% translate "Payments are not set up yet: add your Stripe TEST secret key (sk_test_…) to the .env file, then restart the server." %}
+    </p>
+  {% endif %}
+
+  {# The form wraps both columns, so the Pay button in the summary submits it #}
+  <form method="post" class="checkout-layout" novalidate>
+    {% csrf_token %}
+    <section class="account-card" aria-labelledby="delivery-title">
+      <h2 id="delivery-title">{% translate "Delivery details" %}</h2>
+      <div class="form-stack">
+        {% include "partials/field.html" with field=form.full_name %}
+        {% include "partials/field.html" with field=form.phone %}
+        {% include "partials/field.html" with field=form.address %}
+        <div class="form-row">
+          {% include "partials/field.html" with field=form.city %}
+          {% include "partials/field.html" with field=form.postal_code %}
+        </div>
+        {# <datalist>: suggestions shown while typing the city #}
+        <datalist id="city-list">{% for city in cities %}<option value="{{ city }}">{% endfor %}</datalist>
+      </div>
+    </section>
+
+    <aside class="cart-summary checkout-summary" aria-labelledby="summary-title">
+      <h2 id="summary-title">{% translate "Your order" %}</h2>
+      <ul class="checkout-items">
+        {% for line in lines %}
+          <li>
+            <span class="checkout-item-media">
+              {% with image=line.product.main_image %}{% if image %}<img src="{{ image.image.url }}" alt="">{% endif %}{% endwith %}
+              <span class="checkout-item-qty">{{ line.quantity }}</span>
+            </span>
+            <span class="checkout-item-name">
+              {{ line.product.name }}
+              <small>{{ line.variant.size.name }} · {{ line.variant.color.name }}</small>
+            </span>
+            <span>{{ line.total|money }}</span>
+          </li>
+        {% endfor %}
+      </ul>
+      <dl class="summary-rows">
+        <div><dt>{% translate "Subtotal" %}</dt><dd>{{ cart.subtotal|money }}</dd></div>
+        <div><dt>{% translate "Delivery" %}</dt><dd>{% if cart.shipping %}{{ cart.shipping|money }}{% else %}{% translate "Free" %}{% endif %}</dd></div>
+        <div class="summary-total"><dt>{% translate "Total" %}</dt><dd>{{ cart.total|money }}</dd></div>
+      </dl>
+      <button type="submit" class="btn btn--block" {% if not payments_ready %}disabled{% endif %}>
+        {% blocktranslate with total=cart.total|money %}Pay {{ total }}{% endblocktranslate %}
+      </button>
+      <p class="summary-note">
+        <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true"><rect x="4" y="11" width="16" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+        {% translate "You'll pay on Stripe's secure page." %}
+      </p>
+      {# Stripe's official test card: no real money #}
+      <div class="test-card-hint">
+        <strong>{% translate "Test mode — no real money" %}</strong>
+        {% translate "Card" %} <code>4242 4242 4242 4242</code>, {% translate "any future date, any CVC." %}
+      </div>
+    </aside>
+  </form>
+</div>
+{% endblock %}

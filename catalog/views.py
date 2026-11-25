@@ -11,6 +11,7 @@ from django.db.models import Count, Max, Prefetch, Q
 from django.shortcuts import get_object_or_404, render
 from django.utils.translation import gettext as _
 
+from orders.models import OrderItem
 from reviews.forms import ReviewForm
 
 from .forms import ProductFilterForm
@@ -168,6 +169,15 @@ def review_context(request, product, review_form=None):
         {'stars': stars, 'count': counts[stars], 'percent': round(counts[stars] * 100 / total) if total else 0}
         for stars in range(5, 0, -1)
     ]
+    # People who really bought this product get a "Verified buyer" badge
+    buyer_ids = set(
+        OrderItem.objects
+        .filter(product=product, order__status__in=['paid', 'shipped', 'delivered'])
+        .values_list('order__user_id', flat=True)
+    )
+    for review in reviews:
+        review.verified_buyer = review.user_id in buyer_ids
+
     return {
         'reviews': reviews,
         'own_review': own_review,

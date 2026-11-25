@@ -90,6 +90,12 @@
           <p class="review-body">{{ review.body|linebreaksbr }}</p>
           <p class="review-meta">
             {{ review.author_name }} ·
+            {% if review.verified_buyer %}
+              <span class="verified-buyer">
+                <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+                {% translate "Verified buyer" %}
+              </span> ·
+            {% endif %}
             <time datetime="{{ review.created_at|date:'c' }}">{{ review.created_at|date:"j M Y" }}</time>
           </p>
         </li>

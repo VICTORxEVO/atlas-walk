@@ -68,4 +68,6 @@ def dashboard(request):
         'form': form,
         'favorite_products': favorite_products,
         'favorite_count': request.user.favorites.filter(product__is_active=True).count(),
+        # The last 3 real orders (not the unpaid or cancelled ones)
+        'recent_orders': request.user.orders.exclude(status__in=['pending', 'cancelled'])[:3],
     })

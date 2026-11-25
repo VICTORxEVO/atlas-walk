@@ -1,0 +1,38 @@
+{% extends "base.html" %}
+{% load i18n store_tags %}
+
+{% block title %}{% translate "My orders" %}{% endblock %}
+
+{% block content %}
+<div class="container section" style="padding-top:0">
+  <header class="page-head">
+    <h1>{% translate "My orders" %}</h1>
+    <p><a href="{% url 'accounts:dashboard' %}" class="link-arrow">{% translate "← My account" %}</a></p>
+  </header>
+
+  {% if orders %}
+    <ul class="order-list">
+      {% for order in orders %}
+        <li>
+          <a href="{{ order.get_absolute_url }}" class="order-row">
+            <span class="order-row-main">
+              <strong>{{ order.number }}</strong>
+              <span class="muted">{{ order.created_at|date:"j M Y" }} ·
+                {% blocktranslate count n=order.item_count %}{{ n }} item{% plural %}{{ n }} items{% endblocktranslate %}</span>
+            </span>
+            <span class="status-pill status-pill--{{ order.status }}">{{ order.get_status_display }}</span>
+            <span class="order-row-total">{{ order.total|money }}</span>
+          </a>
+        </li>
+      {% endfor %}
+    </ul>
+  {% else %}
+    <div class="cart-empty">
+      <svg width="56" height="56" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.3" aria-hidden="true"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg>
+      <h2>{% translate "No orders yet" %}</h2>
+      <p>{% translate "When you buy something, it will appear here." %}</p>
+      <a href="{% url 'catalog:product_list' %}" class="btn">{% translate "Start shopping" %}</a>
+    </div>
+  {% endif %}
+</div>
+{% endblock %}

@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% load i18n store_tags %}
+
+{% block title %}{% translate "Thank you" %}{% endblock %}
+
+{% block content %}
+<div class="container order-done">
+  {% if order.is_paid %}
+    <div class="order-done-icon" aria-hidden="true">
+      <svg width="34" height="34" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12.5 4.5 4.5L19 7.5"/></svg>
+    </div>
+    <h1>{% translate "Thank you for your order!" %}</h1>
+    <p class="order-done-lead">
+      {% blocktranslate with number=order.number %}Order <strong>{{ number }}</strong> is paid and confirmed.{% endblocktranslate %}
+      {% blocktranslate with city=order.city %}We'll deliver it to {{ city }}.{% endblocktranslate %}
+    </p>
+    <dl class="summary-rows order-done-summary">
+      <div><dt>{% translate "Items" %}</dt><dd>{{ order.item_count }}</dd></div>
+      <div class="summary-total"><dt>{% translate "Total paid" %}</dt><dd>{{ order.total|money }}</dd></div>
+    </dl>
+    <div class="order-done-actions">
+      <a href="{{ order.get_absolute_url }}" class="btn">{% translate "View order" %}</a>
+      <a href="{% url 'catalog:product_list' %}" class="btn btn--ghost">{% translate "Continue shopping" %}</a>
+    </div>
+  {% else %}
+    {# Rare: Stripe hasn't confirmed the payment yet (e.g. a slow bank) #}
+    <h1>{% translate "We're confirming your payment…" %}</h1>
+    <p class="order-done-lead">{% translate "This usually takes a few seconds. Refresh this page in a moment." %}</p>
+    <a href="" class="btn">{% translate "Refresh" %}</a>
+  {% endif %}
+</div>
+{% endblock %}

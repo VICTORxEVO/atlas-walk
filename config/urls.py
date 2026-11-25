@@ -8,10 +8,14 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
+from orders.views import stripe_webhook
+
 # URLs that do NOT need a language prefix
 urlpatterns = [
     # Used by the language switcher (EN / FR / AR) to change language
     path('i18n/', include('django.conf.urls.i18n')),
+    # Stripe calls this in the background (no language in the address)
+    path('stripe/webhook/', stripe_webhook, name='stripe_webhook'),
 ]
 
 # URLs that get a language prefix: /en/..., /fr/..., /ar/...
@@ -21,6 +25,7 @@ urlpatterns += i18n_patterns(
     path('account/', include('accounts.urls')),
     path('favorites/', include('favorites.urls')),
     path('reviews/', include('reviews.urls')),
+    path('', include('orders.urls')),  # /checkout/ and /orders/
     path('', include('catalog.urls')),
 )
 
