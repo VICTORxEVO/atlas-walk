@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atlas Walk VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-26 11:36+0000\n"
+"POT-Creation-Date: 2026-11-26 16:11+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -38,7 +38,7 @@ msgstr "E-mail ou mot de passe incorrect. Veuillez réessayer."
 msgid "Last name"
 msgstr "Nom"
 
-#: accounts/templates/accounts/dashboard.html:4 templates/base.html:48
+#: accounts/templates/accounts/dashboard.html:4 templates/base.html:57
 msgid "My account"
 msgstr "Mon compte"
 
@@ -114,7 +114,7 @@ msgstr "Réinitialisez votre mot de passe Atlas Walk"
 
 #: accounts/templates/accounts/login.html:4 accounts/templates/accounts/login.html:17
 #: accounts/templates/accounts/password_reset_complete.html:6
-#: accounts/templates/accounts/signup.html:23 favorites/views.py:38 templates/base.html:87
+#: accounts/templates/accounts/signup.html:23 favorites/views.py:38 templates/base.html:109
 msgid "Sign in"
 msgstr "Se connecter"
 
@@ -340,7 +340,7 @@ msgstr "Continuer mes achats"
 msgid "Add <strong>{amount}</strong> more for free delivery"
 msgstr "Encore <strong>{amount}</strong> pour la livraison gratuite"
 
-#: cart/views.py:61 catalog/views.py:225
+#: cart/views.py:61 catalog/views.py:230
 msgid "Something went wrong. Please try again."
 msgstr "Un problème est survenu. Veuillez réessayer."
 
@@ -378,31 +378,31 @@ msgstr "Plus que %(n)s en stock."
 msgid "Item removed."
 msgstr "Article retiré."
 
-#: catalog/admin.py:15
+#: catalog/admin.py:18
 msgid "Store management"
 msgstr "Gestion de la boutique"
 
-#: catalog/admin.py:25 catalog/models.py:126
+#: catalog/admin.py:28 catalog/models.py:127
 msgid "products"
 msgstr "produits"
 
-#: catalog/admin.py:41 catalog/models.py:78 catalog/models.py:215 orders/models.py:128
+#: catalog/admin.py:44 catalog/models.py:79 catalog/models.py:217 orders/models.py:128
 msgid "color"
 msgstr "couleur"
 
-#: catalog/admin.py:58
+#: catalog/admin.py:61
 msgid "preview"
 msgstr "aperçu"
 
-#: catalog/admin.py:82
+#: catalog/admin.py:85
 msgid "Visibility"
 msgstr "Visibilité"
 
-#: catalog/admin.py:94 catalog/models.py:216
+#: catalog/admin.py:97 catalog/models.py:218
 msgid "stock"
 msgstr "stock"
 
-#: catalog/admin.py:98 reviews/models.py:21
+#: catalog/admin.py:101 reviews/models.py:21
 msgid "rating"
 msgstr "note"
 
@@ -430,7 +430,7 @@ msgstr "Nom : A à Z"
 msgid "Top rated"
 msgstr "Mieux notés"
 
-#: catalog/forms.py:26 templates/base.html:59
+#: catalog/forms.py:26 templates/base.html:68
 msgid "Search"
 msgstr "Rechercher"
 
@@ -459,23 +459,23 @@ msgstr "créé le"
 msgid "updated at"
 msgstr "modifié le"
 
-#: catalog/models.py:34 catalog/models.py:58 catalog/models.py:73 catalog/models.py:101
+#: catalog/models.py:34 catalog/models.py:59 catalog/models.py:74 catalog/models.py:102
 msgid "name"
 msgstr "nom"
 
-#: catalog/models.py:36 catalog/models.py:102
+#: catalog/models.py:36 catalog/models.py:103
 msgid "slug"
 msgstr "slug (adresse)"
 
-#: catalog/models.py:37 catalog/models.py:103
+#: catalog/models.py:37 catalog/models.py:104
 msgid "description"
 msgstr "description"
 
-#: catalog/models.py:38 catalog/models.py:59 catalog/models.py:193
+#: catalog/models.py:38 catalog/models.py:60 catalog/models.py:195
 msgid "display order"
 msgstr "ordre d’affichage"
 
-#: catalog/models.py:42 catalog/models.py:99
+#: catalog/models.py:42 catalog/models.py:100
 msgid "category"
 msgstr "catégorie"
 
@@ -483,76 +483,76 @@ msgstr "catégorie"
 msgid "categories"
 msgstr "catégories"
 
-#: catalog/models.py:63 catalog/models.py:214 orders/models.py:127
+#: catalog/models.py:64 catalog/models.py:216 orders/models.py:127
 msgid "size"
 msgstr "taille"
 
-#: catalog/models.py:64
+#: catalog/models.py:65
 msgid "sizes"
 msgstr "tailles"
 
-#: catalog/models.py:74
+#: catalog/models.py:75
 msgid "hex code"
 msgstr "code hexadécimal"
 
-#: catalog/models.py:79
+#: catalog/models.py:80
 msgid "colors"
 msgstr "couleurs"
 
-#: catalog/models.py:106
+#: catalog/models.py:107
 msgid "price (MAD)"
 msgstr "prix (MAD)"
 
-#: catalog/models.py:110
+#: catalog/models.py:111
 msgid "visible in store"
 msgstr "visible en boutique"
 
-#: catalog/models.py:111
+#: catalog/models.py:112
 msgid "Uncheck to hide the product without deleting it."
 msgstr "Décochez pour masquer le produit sans le supprimer."
 
-#: catalog/models.py:113
+#: catalog/models.py:114
 msgid "featured on home page"
 msgstr "mis en avant sur l’accueil"
 
-#: catalog/models.py:118
+#: catalog/models.py:119
 msgid "average rating"
 msgstr "note moyenne"
 
-#: catalog/models.py:119
+#: catalog/models.py:120
 msgid "number of reviews"
 msgstr "nombre d’avis"
 
-#: catalog/models.py:125 catalog/models.py:185 catalog/models.py:212 favorites/models.py:19
+#: catalog/models.py:126 catalog/models.py:187 catalog/models.py:214 favorites/models.py:19
 #: orders/models.py:119 orders/models.py:126 reviews/models.py:14
 msgid "product"
 msgstr "produit"
 
-#: catalog/models.py:188
+#: catalog/models.py:190
 msgid "image"
 msgstr "image"
 
-#: catalog/models.py:190
+#: catalog/models.py:192
 msgid "description of the image"
 msgstr "description de l’image"
 
-#: catalog/models.py:191
+#: catalog/models.py:193
 msgid "Short text for screen readers and SEO."
 msgstr "Texte court pour les lecteurs d’écran et le référencement."
 
-#: catalog/models.py:197
+#: catalog/models.py:199
 msgid "product image"
 msgstr "image produit"
 
-#: catalog/models.py:198
+#: catalog/models.py:200
 msgid "product images"
 msgstr "images produit"
 
-#: catalog/models.py:220 orders/models.py:123
+#: catalog/models.py:222 orders/models.py:123
 msgid "variant"
 msgstr "variante"
 
-#: catalog/models.py:221
+#: catalog/models.py:223
 msgid "variants"
 msgstr "variantes"
 
@@ -603,7 +603,7 @@ msgstr "Tout voir"
 msgid "No products yet."
 msgstr "Aucun produit pour le moment."
 
-#: catalog/templates/catalog/home.html:62 templates/base.html:137
+#: catalog/templates/catalog/home.html:62 templates/base.html:159
 msgid "Delivery across Morocco"
 msgstr "Livraison partout au Maroc"
 
@@ -611,7 +611,7 @@ msgstr "Livraison partout au Maroc"
 msgid "Free over 500 MAD. 2–4 days to every city."
 msgstr "Gratuite dès 500 MAD. 2 à 4 jours dans toutes les villes."
 
-#: catalog/templates/catalog/home.html:67 templates/base.html:138
+#: catalog/templates/catalog/home.html:67 templates/base.html:160
 msgid "30-day returns"
 msgstr "Retours sous 30 jours"
 
@@ -632,7 +632,7 @@ msgid "Breadcrumb"
 msgstr "Fil d’Ariane"
 
 #: catalog/templates/catalog/product_detail.html:10 catalog/templates/catalog/product_list.html:10
-#: templates/base.html:31
+#: templates/base.html:40
 msgid "Home"
 msgstr "Accueil"
 
@@ -652,7 +652,7 @@ msgstr[1] "(%(n)s avis)"
 msgid "No reviews yet — write the first one"
 msgstr "Aucun avis — écrivez le premier"
 
-#: catalog/templates/catalog/product_detail.html:105 catalog/views.py:218
+#: catalog/templates/catalog/product_detail.html:105 catalog/views.py:223
 msgid "Add to cart"
 msgstr "Ajouter au panier"
 
@@ -678,12 +678,12 @@ msgid "Search: %(search_query)s"
 msgstr "Recherche : %(search_query)s"
 
 #: catalog/templates/catalog/product_list.html:4 catalog/templates/catalog/product_list.html:23
-#: templates/base.html:42
+#: templates/base.html:51
 msgid "Shop all"
 msgstr "Tout le catalogue"
 
 #: catalog/templates/catalog/product_list.html:13 catalog/templates/catalog/product_list.html:17
-#: templates/base.html:127
+#: templates/base.html:149
 msgid "Shop"
 msgstr "Boutique"
 
@@ -749,43 +749,43 @@ msgstr "Page précédente"
 msgid "Next page"
 msgstr "Page suivante"
 
-#: catalog/views.py:217
+#: catalog/views.py:222
 msgid "Select a size"
 msgstr "Choisissez une taille"
 
-#: catalog/views.py:219 templates/partials/product_card.html:13
+#: catalog/views.py:224 templates/partials/product_card.html:13
 msgid "Sold out"
 msgstr "Épuisé"
 
-#: catalog/views.py:220
+#: catalog/views.py:225
 msgid "In stock"
 msgstr "En stock"
 
-#: catalog/views.py:221
+#: catalog/views.py:226
 msgid "Only __N__ left"
 msgstr "Plus que __N__"
 
-#: catalog/views.py:222
+#: catalog/views.py:227
 msgid "Not available in this color"
 msgstr "Indisponible dans cette couleur"
 
-#: catalog/views.py:223
+#: catalog/views.py:228
 msgid "Adding…"
 msgstr "Ajout…"
 
-#: catalog/views.py:224
+#: catalog/views.py:229
 msgid "View cart"
 msgstr "Voir le panier"
 
-#: config/settings.py:145
+#: config/settings.py:148
 msgid "English"
 msgstr "Anglais"
 
-#: config/settings.py:146
+#: config/settings.py:149
 msgid "French"
 msgstr "Français"
 
-#: config/settings.py:147
+#: config/settings.py:150
 msgid "Arabic"
 msgstr "Arabe"
 
@@ -806,7 +806,7 @@ msgid "favorites"
 msgstr "favoris"
 
 #: favorites/templates/favorites/list.html:4 favorites/templates/favorites/list.html:9
-#: templates/base.html:51
+#: templates/base.html:60
 msgid "My favorites"
 msgstr "Mes favoris"
 
@@ -976,7 +976,7 @@ msgstr "Livraison au Maroc"
 msgid "Progress"
 msgstr "Étapes"
 
-#: orders/templates/orders/checkout.html:12 templates/base.html:99
+#: orders/templates/orders/checkout.html:12 templates/base.html:121
 msgid "Cart"
 msgstr "Panier"
 
@@ -1048,7 +1048,7 @@ msgstr "Total payé"
 msgid "Delivery address"
 msgstr "Adresse de livraison"
 
-#: orders/templates/orders/list.html:4 orders/templates/orders/list.html:9 templates/base.html:52
+#: orders/templates/orders/list.html:4 orders/templates/orders/list.html:9 templates/base.html:61
 msgid "My orders"
 msgstr "Mes commandes"
 
@@ -1267,47 +1267,59 @@ msgstr "Équipement de course et de marche"
 msgid "Men's running and walking clothes, inspired by the Atlas mountains."
 msgstr "Vêtements de course et de marche pour homme, inspirés par les montagnes de l’Atlas."
 
-#: templates/base.html:27
+#: templates/base.html:36
 msgid "Skip to content"
 msgstr "Aller au contenu"
 
-#: templates/base.html:37
+#: templates/base.html:46
 msgid "Menu"
 msgstr "Menu"
 
-#: templates/base.html:41
+#: templates/base.html:50
 msgid "Main"
 msgstr "Principal"
 
-#: templates/base.html:48
+#: templates/base.html:57
 msgid "Sign in / Create account"
 msgstr "Se connecter / Créer un compte"
 
-#: templates/base.html:62
+#: templates/base.html:71
 msgid "Search products"
 msgstr "Rechercher des produits"
 
-#: templates/base.html:64
+#: templates/base.html:73
 msgid "Search tees, jackets, shorts…"
 msgstr "T-shirts, vestes, shorts…"
 
-#: templates/base.html:124
+#: templates/base.html:93 templates/base.html:96 templates/base.html:97
+msgid "Theme: automatic (follows your device)"
+msgstr "Thème : automatique (selon votre appareil)"
+
+#: templates/base.html:94
+msgid "Theme: light"
+msgstr "Thème : clair"
+
+#: templates/base.html:95
+msgid "Theme: dark"
+msgstr "Thème : sombre"
+
+#: templates/base.html:146
 msgid "Made for the trails of the Atlas and the streets of the medina."
 msgstr "Conçu pour les sentiers de l’Atlas et les ruelles de la médina."
 
-#: templates/base.html:135
+#: templates/base.html:157
 msgid "Help"
 msgstr "Aide"
 
-#: templates/base.html:139
+#: templates/base.html:161
 msgid "Size guide"
 msgstr "Guide des tailles"
 
-#: templates/base.html:144
+#: templates/base.html:166
 msgid "A portfolio project — no real orders."
 msgstr "Un projet de portfolio — aucune vraie commande."
 
-#: templates/base.html:145
+#: templates/base.html:167
 msgid "Photos:"
 msgstr "Photos :"
 

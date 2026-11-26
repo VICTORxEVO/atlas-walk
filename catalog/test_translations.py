@@ -35,6 +35,14 @@ class InterfaceTranslationTests(TestCase):
         self.assertContains(ar, 'تسوّق المجموعة')
         self.assertContains(ar, 'dir="rtl"')
 
+    def test_theme_button_is_in_the_header_and_translated(self):
+        response = self.client.get('/fr/')
+        self.assertContains(response, 'data-theme-toggle')
+        self.assertContains(response, 'Thème : sombre')
+        # The theme is set in <head>, before the page is drawn (no white flash)
+        self.assertContains(response, "localStorage.getItem('aw-theme')")
+        self.assertContains(self.client.get('/ar/'), 'المظهر: داكن')
+
     def test_blocktranslate_with_variable(self):
         response = self.client.get('/fr/shop/?q=zzz')
         self.assertContains(response, 'Résultats pour « zzz »')

@@ -379,6 +379,11 @@ T = {
     'Password strength:': ('Force du mot de passe :', 'قوة كلمة المرور:'),
     'Passwords match': ('Les mots de passe correspondent', 'كلمتا المرور متطابقتان'),
     'Passwords don’t match': ('Les mots de passe ne correspondent pas', 'كلمتا المرور غير متطابقتين'),
+
+    # ---------- Theme button ----------
+    'Theme: automatic (follows your device)': ('Thème : automatique (selon votre appareil)', 'المظهر: تلقائي (حسب جهازك)'),
+    'Theme: light': ('Thème : clair', 'المظهر: فاتح'),
+    'Theme: dark': ('Thème : sombre', 'المظهر: داكن'),
 }
 
 # Plurals: singular msgid -> (French [one, many], Arabic [0, 1, 2, 3-10, 11-99, 100+])

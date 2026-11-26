@@ -229,3 +229,29 @@ if (menuButton && nav) {
     menuButton.setAttribute('aria-expanded', String(isOpen));
   });
 }
+
+// ---------- Theme button: auto -> light -> dark ----------
+// The choice is saved in the browser (localStorage) and written on
+// <html data-theme="...">. The CSS picks the colors from that attribute;
+// "auto" lets the device setting (light or dark) decide.
+const themeButton = document.querySelector('[data-theme-toggle]');
+if (themeButton) {
+  const THEMES = ['auto', 'light', 'dark'];
+  const root = document.documentElement;
+
+  const showTheme = (theme) => {
+    root.setAttribute('data-theme', theme);
+    const label = themeButton.dataset[`label${theme[0].toUpperCase()}${theme.slice(1)}`];
+    themeButton.setAttribute('aria-label', label);
+    themeButton.title = label;
+  };
+
+  showTheme(THEMES.includes(root.dataset.theme) ? root.dataset.theme : 'auto');
+
+  themeButton.addEventListener('click', () => {
+    const next = THEMES[(THEMES.indexOf(root.dataset.theme) + 1) % THEMES.length];
+    showTheme(next);
+    try { localStorage.setItem('aw-theme', next); } catch (e) { /* private mode: works until reload */ }
+    window.AtlasWalk.toast(themeButton.title);
+  });
+}
