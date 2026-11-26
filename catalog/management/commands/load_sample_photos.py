@@ -11,7 +11,9 @@ this command to get the same photos.
 import urllib.request
 
 from django.core.files.base import ContentFile
+from django.core.management import call_command
 from django.core.management.base import BaseCommand
+from django.utils import translation
 
 from catalog.models import Product, ProductImage
 
@@ -43,9 +45,11 @@ def download(url):
 class Command(BaseCommand):
     help = 'Download free Unsplash photos for the sample products.'
 
+    # Sample data is written in English (the *_en columns), whatever language is active
+    @translation.override('en')
     def handle(self, *args, **options):
         for name, (photo_id, alt_text) in PHOTOS.items():
-            product = Product.objects.filter(name=name).first()
+            product = Product.objects.filter(name_en=name).first()
             if product is None:
                 self.stdout.write(f'  {name:<24} no such product (run seed_products first)')
                 continue
@@ -58,9 +62,10 @@ class Command(BaseCommand):
             except OSError as error:  # network problem, 404, etc.
                 self.stdout.write(self.style.WARNING(f'  {name:<24} FAILED: {error}'))
                 continue
-            image = ProductImage(product=product, alt_text=alt_text, order=0)
+            image = ProductImage(product=product, alt_text_en=alt_text, order=0)
             # save=True stores the file in media/products/ AND saves the row
             image.image.save(f'{product.slug}.jpg', ContentFile(data), save=True)
             self.stdout.write(f'  {name:<24} downloaded ({len(data) // 1024} KB)')
 
         self.stdout.write(self.style.SUCCESS('Photos done. Source: unsplash.com (free license).'))
+        call_command('translate_catalog', stdout=self.stdout)  # French/Arabic photo descriptions

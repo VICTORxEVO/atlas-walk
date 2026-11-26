@@ -6,6 +6,9 @@ from django.contrib import admin
 from django.db.models import Sum
 from django.utils.html import format_html
 from django.utils.translation import gettext_lazy as _
+# TranslationAdmin shows one box per language (name [en], name [fr], name [ar])
+# for the fields listed in catalog/translation.py
+from modeltranslation.admin import TranslationAdmin, TranslationTabularInline
 
 from .models import Category, Color, Product, ProductImage, ProductVariant, Size
 
@@ -16,7 +19,7 @@ admin.site.index_title = _('Store management')
 
 
 @admin.register(Category)
-class CategoryAdmin(admin.ModelAdmin):
+class CategoryAdmin(TranslationAdmin):
     list_display = ['name', 'slug', 'order', 'product_count']
     list_editable = ['order']  # change the order directly in the list
     prepopulated_fields = {'slug': ['name']}  # slug fills itself while you type
@@ -34,7 +37,7 @@ class SizeAdmin(admin.ModelAdmin):
 
 
 @admin.register(Color)
-class ColorAdmin(admin.ModelAdmin):
+class ColorAdmin(TranslationAdmin):
     list_display = ['name', 'swatch', 'hex_code']
     search_fields = ['name']
 
@@ -49,7 +52,7 @@ class ColorAdmin(admin.ModelAdmin):
 
 
 # "Inlines" = edit photos and variants INSIDE the product page
-class ProductImageInline(admin.TabularInline):
+class ProductImageInline(TranslationTabularInline):
     model = ProductImage
     extra = 1  # one empty row ready for a new photo
     fields = ['preview', 'image', 'alt_text', 'order']
@@ -69,12 +72,12 @@ class ProductVariantInline(admin.TabularInline):
 
 
 @admin.register(Product)
-class ProductAdmin(admin.ModelAdmin):
+class ProductAdmin(TranslationAdmin):
     list_display = ['thumbnail', 'name', 'category', 'price', 'stock', 'rating', 'is_active', 'is_featured']
     list_display_links = ['thumbnail', 'name']
     list_editable = ['price', 'is_active', 'is_featured']
     list_filter = ['category', 'is_active', 'is_featured', 'variants__size', 'variants__color']
-    search_fields = ['name', 'description']
+    search_fields = ['name_en', 'name_fr', 'name_ar', 'description_en']
     prepopulated_fields = {'slug': ['name']}
     inlines = [ProductImageInline, ProductVariantInline]
     fieldsets = [

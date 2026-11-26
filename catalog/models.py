@@ -48,7 +48,8 @@ class Category(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = slugify(self.name)
+            # Always from the English name: "سترات" would give an empty slug
+            self.slug = slugify(getattr(self, 'name_en', None) or self.name)
         super().save(*args, **kwargs)
 
 
@@ -135,7 +136,8 @@ class Product(TimeStampedModel):
 
     def _unique_slug(self):
         """'trail-tee', and if taken: 'trail-tee-2', 'trail-tee-3'..."""
-        base = slugify(self.name) or 'product'
+        # From the English name (name_en, added by modeltranslation), so URLs stay readable
+        base = slugify(getattr(self, 'name_en', None) or self.name) or 'product'
         slug, n = base, 2
         while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
             slug = f'{base}-{n}'

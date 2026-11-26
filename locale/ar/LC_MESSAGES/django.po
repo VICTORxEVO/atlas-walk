@@ -1,0 +1,1402 @@
+# Arabic translations for Atlas Walk.
+# Copyright (C) 2026 ORGANIZATION
+# This file is distributed under the same license as the Atlas Walk project.
+# FIRST AUTHOR <EMAIL@ADDRESS>, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: Atlas Walk VERSION\n"
+"Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
+"POT-Creation-Date: 2026-11-26 11:36+0000\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language: ar\n"
+"Language-Team: ar <LL@li.org>\n"
+"Plural-Forms: nplurals=6; plural=(n == 0 ? 0 : n == 1 ? 1 : n == 2 ? 2 : n % 100 >= 3 && n % 100 "
+"<= 10 ? 3 : n % 100 >= 11 && n % 100 <= 99 ? 4 : 5);\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=utf-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Generated-By: Babel 2.19.0\n"
+
+#: accounts/forms.py:18 accounts/forms.py:61
+msgid "First name"
+msgstr "الاسم الأول"
+
+#: accounts/forms.py:20 accounts/forms.py:46 accounts/forms.py:61
+msgid "Email"
+msgstr "البريد الإلكتروني"
+
+#: accounts/forms.py:30 accounts/forms.py:79
+msgid "An account with this email already exists."
+msgstr "يوجد حساب بهذا البريد الإلكتروني بالفعل."
+
+#: accounts/forms.py:51
+msgid "Wrong email or password. Please try again."
+msgstr "البريد الإلكتروني أو كلمة المرور غير صحيحة. حاول مرة أخرى."
+
+#: accounts/forms.py:61
+msgid "Last name"
+msgstr "اسم العائلة"
+
+#: accounts/templates/accounts/dashboard.html:4 templates/base.html:48
+msgid "My account"
+msgstr "حسابي"
+
+#: accounts/templates/accounts/dashboard.html:11
+#, python-format
+msgid "Hi, %(name)s"
+msgstr "مرحبًا، %(name)s"
+
+#: accounts/templates/accounts/dashboard.html:19
+msgid "Your details"
+msgstr "معلوماتك"
+
+#: accounts/templates/accounts/dashboard.html:27
+msgid "Save changes"
+msgstr "حفظ التغييرات"
+
+#: accounts/templates/accounts/dashboard.html:35
+msgid "Orders"
+msgstr "الطلبات"
+
+#: accounts/templates/accounts/dashboard.html:36 accounts/templates/accounts/dashboard.html:56
+msgid "See all"
+msgstr "عرض الكل"
+
+#: accounts/templates/accounts/dashboard.html:50
+msgid "No orders yet. Your purchases will appear here."
+msgstr "لا توجد طلبات بعد. ستظهر مشترياتك هنا."
+
+#: accounts/templates/accounts/dashboard.html:55
+msgid "Favorites"
+msgstr "المفضلة"
+
+#: accounts/templates/accounts/dashboard.html:67
+msgid "Tap the ♥ on any product to save it here."
+msgstr "اضغط على ♥ في أي منتج لحفظه هنا."
+
+#: accounts/templates/accounts/dashboard.html:71
+msgid "Security"
+msgstr "الأمان"
+
+#: accounts/templates/accounts/dashboard.html:72 accounts/templates/accounts/password_change.html:3
+#: accounts/templates/accounts/password_change.html:4
+#: accounts/templates/accounts/password_change.html:12
+msgid "Change password"
+msgstr "تغيير كلمة المرور"
+
+#: accounts/templates/accounts/dashboard.html:76
+msgid "Sign out"
+msgstr "تسجيل الخروج"
+
+#: accounts/templates/accounts/emails/password_reset.txt:1
+#, python-format
+msgid "Hi %(name)s,"
+msgstr "مرحبًا %(name)s،"
+
+#: accounts/templates/accounts/emails/password_reset.txt:3
+msgid ""
+"Someone asked to reset the password of your Atlas Walk account. If it was you, open this link to "
+"choose a new password:"
+msgstr ""
+"طلب أحدهم إعادة تعيين كلمة مرور حسابك في Atlas Walk. إذا كنت أنت، افتح هذا الرابط لاختيار كلمة "
+"مرور جديدة:"
+
+#: accounts/templates/accounts/emails/password_reset.txt:7
+msgid "If you didn't ask for this, you can ignore this email: your password stays the same."
+msgstr "إذا لم تطلب ذلك، يمكنك تجاهل هذه الرسالة: كلمة مرورك تبقى كما هي."
+
+#: accounts/templates/accounts/emails/password_reset_subject.txt:1
+msgid "Reset your Atlas Walk password"
+msgstr "أعد تعيين كلمة مرور Atlas Walk"
+
+#: accounts/templates/accounts/login.html:4 accounts/templates/accounts/login.html:17
+#: accounts/templates/accounts/password_reset_complete.html:6
+#: accounts/templates/accounts/signup.html:23 favorites/views.py:38 templates/base.html:87
+msgid "Sign in"
+msgstr "تسجيل الدخول"
+
+#: accounts/templates/accounts/login.html:5
+msgid "Welcome back"
+msgstr "مرحبًا بعودتك"
+
+#: accounts/templates/accounts/login.html:6
+msgid "Sign in to see your orders and favorites."
+msgstr "سجّل الدخول لرؤية طلباتك ومفضلتك."
+
+#: accounts/templates/accounts/login.html:14 accounts/templates/accounts/password_reset.html:4
+msgid "Forgot your password?"
+msgstr "نسيت كلمة المرور؟"
+
+#: accounts/templates/accounts/login.html:22
+msgid "New to Atlas Walk?"
+msgstr "جديد في Atlas Walk؟"
+
+#: accounts/templates/accounts/login.html:23 accounts/templates/accounts/signup.html:4
+msgid "Create an account"
+msgstr "إنشاء حساب"
+
+#: accounts/templates/accounts/password_change.html:5
+msgid "Enter your current password, then choose a new one."
+msgstr "أدخل كلمة المرور الحالية، ثم اختر كلمة جديدة."
+
+#: accounts/templates/accounts/password_change.html:15
+#: accounts/templates/accounts/password_change_done.html:6
+msgid "Back to my account"
+msgstr "العودة إلى حسابي"
+
+#: accounts/templates/accounts/password_change_done.html:3
+#: accounts/templates/accounts/password_change_done.html:4
+msgid "Password changed"
+msgstr "تم تغيير كلمة المرور"
+
+#: accounts/templates/accounts/password_change_done.html:5
+msgid "Your new password is saved."
+msgstr "تم حفظ كلمة المرور الجديدة."
+
+#: accounts/templates/accounts/password_reset.html:3
+msgid "Forgot password"
+msgstr "نسيت كلمة المرور"
+
+#: accounts/templates/accounts/password_reset.html:5
+msgid "Enter your email and we'll send you a link to choose a new password."
+msgstr "أدخل بريدك الإلكتروني وسنرسل لك رابطًا لاختيار كلمة مرور جديدة."
+
+#: accounts/templates/accounts/password_reset.html:10
+msgid "Send reset link"
+msgstr "إرسال الرابط"
+
+#: accounts/templates/accounts/password_reset.html:13
+#: accounts/templates/accounts/password_reset_done.html:10
+msgid "Back to sign in"
+msgstr "العودة إلى تسجيل الدخول"
+
+#: accounts/templates/accounts/password_reset_complete.html:3
+#: accounts/templates/accounts/password_reset_complete.html:4
+msgid "Password saved"
+msgstr "تم حفظ كلمة المرور"
+
+#: accounts/templates/accounts/password_reset_complete.html:5
+msgid "You can now sign in with your new password."
+msgstr "يمكنك الآن تسجيل الدخول بكلمة المرور الجديدة."
+
+#: accounts/templates/accounts/password_reset_confirm.html:3
+#: accounts/templates/accounts/password_reset_confirm.html:4
+msgid "Choose a new password"
+msgstr "اختر كلمة مرور جديدة"
+
+#: accounts/templates/accounts/password_reset_confirm.html:4
+msgid "Link expired"
+msgstr "انتهت صلاحية الرابط"
+
+#: accounts/templates/accounts/password_reset_confirm.html:5
+msgid "This reset link was already used or is too old. Please ask for a new one."
+msgstr "تم استخدام هذا الرابط من قبل أو أصبح قديمًا. اطلب رابطًا جديدًا."
+
+#: accounts/templates/accounts/password_reset_confirm.html:12
+msgid "Save new password"
+msgstr "حفظ كلمة المرور الجديدة"
+
+#: accounts/templates/accounts/password_reset_confirm.html:15
+msgid "Get a new link"
+msgstr "الحصول على رابط جديد"
+
+#: accounts/templates/accounts/password_reset_done.html:3
+#: accounts/templates/accounts/password_reset_done.html:4
+msgid "Check your email"
+msgstr "تحقق من بريدك الإلكتروني"
+
+#: accounts/templates/accounts/password_reset_done.html:9
+msgid ""
+"If an account exists for that email, we sent a link to reset the password. The link works only "
+"once."
+msgstr ""
+"إذا كان هناك حساب بهذا البريد الإلكتروني، فقد أرسلنا رابطًا لإعادة تعيين كلمة المرور. يعمل الرابط"
+" مرة واحدة فقط."
+
+#: accounts/templates/accounts/signup.html:5
+msgid "Create your account"
+msgstr "أنشئ حسابك"
+
+#: accounts/templates/accounts/signup.html:6
+msgid "Save favorites, follow your orders and check out faster."
+msgstr "احفظ منتجاتك المفضلة، وتابع طلباتك، وادفع بسرعة أكبر."
+
+#: accounts/templates/accounts/signup.html:17
+msgid "Create account"
+msgstr "إنشاء الحساب"
+
+#: accounts/templates/accounts/signup.html:22
+msgid "Already have an account?"
+msgstr "لديك حساب بالفعل؟"
+
+#: accounts/views.py:36
+#, python-format
+msgid "Welcome to Atlas Walk, %(name)s!"
+msgstr "مرحبًا بك في Atlas Walk، %(name)s!"
+
+#: accounts/views.py:54
+msgid "Your details were saved."
+msgstr "تم حفظ معلوماتك."
+
+#: cart/templates/cart/detail.html:4 cart/templates/cart/detail.html:9
+msgid "Your cart"
+msgstr "سلتك"
+
+#: cart/templates/cart/detail.html:11 cart/views.py:43 orders/templates/orders/list.html:21
+#, python-format
+msgid "%(n)s item"
+msgid_plural "%(n)s items"
+msgstr[0] "%(n)s منتجات"
+msgstr[1] "منتج واحد"
+msgstr[2] "منتجان"
+msgstr[3] "%(n)s منتجات"
+msgstr[4] "%(n)s منتجًا"
+msgstr[5] "%(n)s منتج"
+
+#: cart/templates/cart/detail.html:18
+msgid "Your cart is empty"
+msgstr "سلتك فارغة"
+
+#: cart/templates/cart/detail.html:19
+msgid "Find something for your next run or walk."
+msgstr "اعثر على ما يناسب جريك أو مشيك القادم."
+
+#: cart/templates/cart/detail.html:20 orders/templates/orders/list.html:34
+msgid "Start shopping"
+msgstr "ابدأ التسوق"
+
+#: cart/templates/cart/detail.html:42 catalog/forms.py:29
+#: catalog/templates/catalog/product_detail.html:85 catalog/templates/catalog/product_list.html:60
+msgid "Size"
+msgstr "المقاس"
+
+#: cart/templates/cart/detail.html:52 catalog/templates/catalog/product_detail.html:98
+msgid "Decrease quantity"
+msgstr "إنقاص الكمية"
+
+#: cart/templates/cart/detail.html:54 catalog/templates/catalog/product_detail.html:100
+msgid "Quantity"
+msgstr "الكمية"
+
+#: cart/templates/cart/detail.html:57 catalog/templates/catalog/product_detail.html:101
+msgid "Increase quantity"
+msgstr "زيادة الكمية"
+
+#: cart/templates/cart/detail.html:64
+#, python-format
+msgid "Remove %(name)s"
+msgstr "إزالة %(name)s"
+
+#: cart/templates/cart/detail.html:75
+msgid "Order summary"
+msgstr "ملخص الطلب"
+
+#: cart/templates/cart/detail.html:81
+#, python-format
+msgid "Add <strong>%(amount)s</strong> more for free delivery"
+msgstr "أضف <strong>%(amount)s</strong> للحصول على توصيل مجاني"
+
+#: cart/templates/cart/detail.html:83 cart/views.py:39
+msgid "You get free delivery!"
+msgstr "التوصيل مجاني!"
+
+#: cart/templates/cart/detail.html:92 orders/templates/orders/checkout.html:60
+#: orders/templates/orders/detail.html:42
+msgid "Subtotal"
+msgstr "المجموع الفرعي"
+
+#: cart/templates/cart/detail.html:93 orders/admin.py:35 orders/templates/orders/checkout.html:13
+#: orders/templates/orders/checkout.html:61 orders/templates/orders/detail.html:43
+msgid "Delivery"
+msgstr "التوصيل"
+
+#: cart/templates/cart/detail.html:93 cart/views.py:46 orders/templates/orders/checkout.html:61
+#: orders/templates/orders/detail.html:43
+msgid "Free"
+msgstr "مجاني"
+
+#: cart/templates/cart/detail.html:94 orders/templates/orders/checkout.html:62
+msgid "Total"
+msgstr "المجموع"
+
+#: cart/templates/cart/detail.html:99 orders/templates/orders/checkout.html:4
+#: orders/templates/orders/checkout.html:9
+msgid "Checkout"
+msgstr "إتمام الطلب"
+
+#: cart/templates/cart/detail.html:99
+msgid "Sign in to check out"
+msgstr "سجّل الدخول لإتمام الطلب"
+
+#: cart/templates/cart/detail.html:103
+msgid "Secure payment with Stripe (test mode)"
+msgstr "دفع آمن (وضع الاختبار)"
+
+#: cart/templates/cart/detail.html:105 orders/templates/orders/success.html:23
+msgid "Continue shopping"
+msgstr "متابعة التسوق"
+
+#: cart/views.py:35
+#, python-brace-format
+msgid "Add <strong>{amount}</strong> more for free delivery"
+msgstr "أضف <strong>{amount}</strong> للحصول على توصيل مجاني"
+
+#: cart/views.py:61 catalog/views.py:225
+msgid "Something went wrong. Please try again."
+msgstr "حدث خطأ ما. حاول مرة أخرى."
+
+#: cart/views.py:72
+msgid "Please choose a size and a color."
+msgstr "اختر المقاس واللون."
+
+#: cart/views.py:85
+msgid "Sorry, this size and color is sold out."
+msgstr "عذرًا، هذا المقاس بهذا اللون نفد من المخزون."
+
+#: cart/views.py:92
+msgid "You already have all our stock of this item in your cart."
+msgstr "لديك بالفعل كل المخزون المتوفر من هذا المنتج في سلتك."
+
+#: cart/views.py:94
+#, python-format
+msgid "Only %(n)s more could be added (limited stock)."
+msgstr "لم نتمكن من إضافة سوى %(n)s (المخزون محدود)."
+
+#: cart/views.py:96
+msgid "Added to your cart."
+msgstr "تمت الإضافة إلى سلتك."
+
+#: cart/views.py:120
+msgid "Invalid quantity."
+msgstr "كمية غير صالحة."
+
+#: cart/views.py:132 cart/views.py:136
+#, python-format
+msgid "Only %(n)s left in stock."
+msgstr "تبقى %(n)s فقط في المخزون."
+
+#: cart/views.py:146
+msgid "Item removed."
+msgstr "تمت إزالة المنتج."
+
+#: catalog/admin.py:15
+msgid "Store management"
+msgstr "إدارة المتجر"
+
+#: catalog/admin.py:25 catalog/models.py:126
+msgid "products"
+msgstr "المنتجات"
+
+#: catalog/admin.py:41 catalog/models.py:78 catalog/models.py:215 orders/models.py:128
+msgid "color"
+msgstr "اللون"
+
+#: catalog/admin.py:58
+msgid "preview"
+msgstr "معاينة"
+
+#: catalog/admin.py:82
+msgid "Visibility"
+msgstr "الظهور"
+
+#: catalog/admin.py:94 catalog/models.py:216
+msgid "stock"
+msgstr "المخزون"
+
+#: catalog/admin.py:98 reviews/models.py:21
+msgid "rating"
+msgstr "التقييم"
+
+#: catalog/apps.py:8
+msgid "Catalog"
+msgstr "الكتالوج"
+
+#: catalog/forms.py:19
+msgid "Newest"
+msgstr "الأحدث"
+
+#: catalog/forms.py:20
+msgid "Price: low to high"
+msgstr "السعر: من الأقل إلى الأعلى"
+
+#: catalog/forms.py:21
+msgid "Price: high to low"
+msgstr "السعر: من الأعلى إلى الأقل"
+
+#: catalog/forms.py:22
+msgid "Name: A to Z"
+msgstr "الاسم: أ إلى ي"
+
+#: catalog/forms.py:23
+msgid "Top rated"
+msgstr "الأعلى تقييمًا"
+
+#: catalog/forms.py:26 templates/base.html:59
+msgid "Search"
+msgstr "بحث"
+
+#: catalog/forms.py:33 catalog/templates/catalog/product_detail.html:72
+#: catalog/templates/catalog/product_list.html:71
+msgid "Color"
+msgstr "اللون"
+
+#: catalog/forms.py:36 catalog/templates/catalog/product_list.html:98
+msgid "Min"
+msgstr "الأدنى"
+
+#: catalog/forms.py:37 catalog/templates/catalog/product_list.html:105
+msgid "Max"
+msgstr "الأقصى"
+
+#: catalog/forms.py:38 catalog/templates/catalog/product_list.html:132
+msgid "Sort by"
+msgstr "ترتيب حسب"
+
+#: catalog/models.py:24 orders/models.py:81 reviews/models.py:25
+msgid "created at"
+msgstr "تاريخ الإنشاء"
+
+#: catalog/models.py:25 reviews/models.py:26
+msgid "updated at"
+msgstr "تاريخ التعديل"
+
+#: catalog/models.py:34 catalog/models.py:58 catalog/models.py:73 catalog/models.py:101
+msgid "name"
+msgstr "الاسم"
+
+#: catalog/models.py:36 catalog/models.py:102
+msgid "slug"
+msgstr "المعرّف في الرابط"
+
+#: catalog/models.py:37 catalog/models.py:103
+msgid "description"
+msgstr "الوصف"
+
+#: catalog/models.py:38 catalog/models.py:59 catalog/models.py:193
+msgid "display order"
+msgstr "ترتيب العرض"
+
+#: catalog/models.py:42 catalog/models.py:99
+msgid "category"
+msgstr "الفئة"
+
+#: catalog/models.py:43
+msgid "categories"
+msgstr "الفئات"
+
+#: catalog/models.py:63 catalog/models.py:214 orders/models.py:127
+msgid "size"
+msgstr "المقاس"
+
+#: catalog/models.py:64
+msgid "sizes"
+msgstr "المقاسات"
+
+#: catalog/models.py:74
+msgid "hex code"
+msgstr "رمز اللون"
+
+#: catalog/models.py:79
+msgid "colors"
+msgstr "الألوان"
+
+#: catalog/models.py:106
+msgid "price (MAD)"
+msgstr "السعر (درهم)"
+
+#: catalog/models.py:110
+msgid "visible in store"
+msgstr "ظاهر في المتجر"
+
+#: catalog/models.py:111
+msgid "Uncheck to hide the product without deleting it."
+msgstr "ألغِ التحديد لإخفاء المنتج دون حذفه."
+
+#: catalog/models.py:113
+msgid "featured on home page"
+msgstr "مميز في الصفحة الرئيسية"
+
+#: catalog/models.py:118
+msgid "average rating"
+msgstr "متوسط التقييم"
+
+#: catalog/models.py:119
+msgid "number of reviews"
+msgstr "عدد التقييمات"
+
+#: catalog/models.py:125 catalog/models.py:185 catalog/models.py:212 favorites/models.py:19
+#: orders/models.py:119 orders/models.py:126 reviews/models.py:14
+msgid "product"
+msgstr "المنتج"
+
+#: catalog/models.py:188
+msgid "image"
+msgstr "الصورة"
+
+#: catalog/models.py:190
+msgid "description of the image"
+msgstr "وصف الصورة"
+
+#: catalog/models.py:191
+msgid "Short text for screen readers and SEO."
+msgstr "نص قصير لقارئات الشاشة ومحركات البحث."
+
+#: catalog/models.py:197
+msgid "product image"
+msgstr "صورة المنتج"
+
+#: catalog/models.py:198
+msgid "product images"
+msgstr "صور المنتج"
+
+#: catalog/models.py:220 orders/models.py:123
+msgid "variant"
+msgstr "النسخة"
+
+#: catalog/models.py:221
+msgid "variants"
+msgstr "النسخ"
+
+#: catalog/templates/catalog/home.html:4
+msgid "Men's running & walking clothes"
+msgstr "ملابس رجالية للجري والمشي"
+
+#: catalog/templates/catalog/home.html:11
+msgid "New season · Atlas collection"
+msgstr "موسم جديد · مجموعة الأطلس"
+
+#: catalog/templates/catalog/home.html:12
+msgid "Gear for every path you walk."
+msgstr "معدات لكل طريق تسلكه."
+
+#: catalog/templates/catalog/home.html:13
+msgid "Light, tough running and walking clothes, from the medina to the mountains."
+msgstr "ملابس جري ومشي خفيفة ومتينة، من المدينة القديمة إلى الجبال."
+
+#: catalog/templates/catalog/home.html:15
+msgid "Shop the collection"
+msgstr "تسوّق المجموعة"
+
+#: catalog/templates/catalog/home.html:19
+msgid "A hiker on a rocky hill in front of the mountains"
+msgstr "متنزه على تلة صخرية أمام الجبال"
+
+#: catalog/templates/catalog/home.html:29
+msgid "Shop by category"
+msgstr "تسوّق حسب الفئة"
+
+#: catalog/templates/catalog/home.html:35 catalog/templates/catalog/product_list.html:126
+#, python-format
+msgid "%(n)s product"
+msgid_plural "%(n)s products"
+msgstr[0] "%(n)s منتجات"
+msgstr[1] "منتج واحد"
+msgstr[2] "منتجان"
+msgstr[3] "%(n)s منتجات"
+msgstr[4] "%(n)s منتجًا"
+msgstr[5] "%(n)s منتج"
+
+#: catalog/templates/catalog/home.html:45
+msgid "Featured"
+msgstr "منتجات مميزة"
+
+#: catalog/templates/catalog/home.html:46
+msgid "View all"
+msgstr "عرض الكل"
+
+#: catalog/templates/catalog/home.html:52
+msgid "No products yet."
+msgstr "لا توجد منتجات بعد."
+
+#: catalog/templates/catalog/home.html:62 templates/base.html:137
+msgid "Delivery across Morocco"
+msgstr "توصيل إلى جميع أنحاء المغرب"
+
+#: catalog/templates/catalog/home.html:63
+msgid "Free over 500 MAD. 2–4 days to every city."
+msgstr "مجاني فوق 500 درهم. من 2 إلى 4 أيام لكل المدن."
+
+#: catalog/templates/catalog/home.html:67 templates/base.html:138
+msgid "30-day returns"
+msgstr "إرجاع خلال 30 يومًا"
+
+#: catalog/templates/catalog/home.html:68
+msgid "Not the right fit? Send it back, no questions."
+msgstr "المقاس غير مناسب؟ أعده دون أي أسئلة."
+
+#: catalog/templates/catalog/home.html:72
+msgid "Tested in the Atlas"
+msgstr "مُجرّب في الأطلس"
+
+#: catalog/templates/catalog/home.html:73
+msgid "Every piece is made for real trails and real weather."
+msgstr "كل قطعة مصنوعة لمسارات حقيقية وطقس حقيقي."
+
+#: catalog/templates/catalog/product_detail.html:9 catalog/templates/catalog/product_list.html:9
+msgid "Breadcrumb"
+msgstr "مسار التنقل"
+
+#: catalog/templates/catalog/product_detail.html:10 catalog/templates/catalog/product_list.html:10
+#: templates/base.html:31
+msgid "Home"
+msgstr "الرئيسية"
+
+#: catalog/templates/catalog/product_detail.html:34
+#, python-format
+msgid "Show photo %(n)s"
+msgstr "عرض الصورة %(n)s"
+
+#: catalog/templates/catalog/product_detail.html:54
+#, python-format
+msgid "(%(n)s review)"
+msgid_plural "(%(n)s reviews)"
+msgstr[0] "(%(n)s تقييمات)"
+msgstr[1] "(تقييم واحد)"
+msgstr[2] "(تقييمان)"
+msgstr[3] "(%(n)s تقييمات)"
+msgstr[4] "(%(n)s تقييمًا)"
+msgstr[5] "(%(n)s تقييم)"
+
+#: catalog/templates/catalog/product_detail.html:56
+msgid "No reviews yet — write the first one"
+msgstr "لا توجد تقييمات بعد — اكتب أول تقييم"
+
+#: catalog/templates/catalog/product_detail.html:105 catalog/views.py:218
+msgid "Add to cart"
+msgstr "أضف إلى السلة"
+
+#: catalog/templates/catalog/product_detail.html:111
+msgid "Free delivery in Morocco over 500 MAD"
+msgstr "توصيل مجاني في المغرب فوق 500 درهم"
+
+#: catalog/templates/catalog/product_detail.html:112
+msgid "30-day free returns"
+msgstr "إرجاع مجاني خلال 30 يومًا"
+
+#: catalog/templates/catalog/product_detail.html:117
+msgid "Description"
+msgstr "الوصف"
+
+#: catalog/templates/catalog/product_detail.html:128
+msgid "You may also like"
+msgstr "قد يعجبك أيضًا"
+
+#: catalog/templates/catalog/product_list.html:4
+#, python-format
+msgid "Search: %(search_query)s"
+msgstr "بحث: %(search_query)s"
+
+#: catalog/templates/catalog/product_list.html:4 catalog/templates/catalog/product_list.html:23
+#: templates/base.html:42
+msgid "Shop all"
+msgstr "كل المنتجات"
+
+#: catalog/templates/catalog/product_list.html:13 catalog/templates/catalog/product_list.html:17
+#: templates/base.html:127
+msgid "Shop"
+msgstr "المتجر"
+
+#: catalog/templates/catalog/product_list.html:21
+#, python-format
+msgid "Results for “%(search_query)s”"
+msgstr "نتائج البحث عن «%(search_query)s»"
+
+#: catalog/templates/catalog/product_list.html:32
+msgid "Filters"
+msgstr "التصفية"
+
+#: catalog/templates/catalog/product_list.html:37
+msgid "Categories"
+msgstr "الفئات"
+
+#: catalog/templates/catalog/product_list.html:42
+msgid "All"
+msgstr "الكل"
+
+#: catalog/templates/catalog/product_list.html:85
+msgid "Price"
+msgstr "السعر"
+
+#: catalog/templates/catalog/product_list.html:91
+msgid "Minimum price"
+msgstr "أدنى سعر"
+
+#: catalog/templates/catalog/product_list.html:93
+msgid "Maximum price"
+msgstr "أعلى سعر"
+
+#: catalog/templates/catalog/product_list.html:101 catalog/templates/catalog/product_list.html:108
+#: catalog/templatetags/store_tags.py:20
+msgid "MAD"
+msgstr "درهم"
+
+#: catalog/templates/catalog/product_list.html:114
+msgid "Apply filters"
+msgstr "تطبيق"
+
+#: catalog/templates/catalog/product_list.html:116
+msgid "Clear all"
+msgstr "مسح الكل"
+
+#: catalog/templates/catalog/product_list.html:148
+msgid "No products match your search."
+msgstr "لا توجد منتجات تطابق بحثك."
+
+#: catalog/templates/catalog/product_list.html:149
+msgid "See all products"
+msgstr "عرض كل المنتجات"
+
+#: catalog/templates/catalog/product_list.html:155
+msgid "Pages"
+msgstr "الصفحات"
+
+#: catalog/templates/catalog/product_list.html:158
+msgid "Previous page"
+msgstr "الصفحة السابقة"
+
+#: catalog/templates/catalog/product_list.html:168
+msgid "Next page"
+msgstr "الصفحة التالية"
+
+#: catalog/views.py:217
+msgid "Select a size"
+msgstr "اختر المقاس"
+
+#: catalog/views.py:219 templates/partials/product_card.html:13
+msgid "Sold out"
+msgstr "نفد"
+
+#: catalog/views.py:220
+msgid "In stock"
+msgstr "متوفر"
+
+#: catalog/views.py:221
+msgid "Only __N__ left"
+msgstr "تبقى __N__ فقط"
+
+#: catalog/views.py:222
+msgid "Not available in this color"
+msgstr "غير متوفر بهذا اللون"
+
+#: catalog/views.py:223
+msgid "Adding…"
+msgstr "جارٍ الإضافة…"
+
+#: catalog/views.py:224
+msgid "View cart"
+msgstr "عرض السلة"
+
+#: config/settings.py:145
+msgid "English"
+msgstr "الإنجليزية"
+
+#: config/settings.py:146
+msgid "French"
+msgstr "الفرنسية"
+
+#: config/settings.py:147
+msgid "Arabic"
+msgstr "العربية"
+
+#: favorites/models.py:15
+msgid "user"
+msgstr "المستخدم"
+
+#: favorites/models.py:21
+msgid "saved at"
+msgstr "تاريخ الحفظ"
+
+#: favorites/models.py:25
+msgid "favorite"
+msgstr "مفضل"
+
+#: favorites/models.py:26
+msgid "favorites"
+msgstr "المفضلة"
+
+#: favorites/templates/favorites/list.html:4 favorites/templates/favorites/list.html:9
+#: templates/base.html:51
+msgid "My favorites"
+msgstr "مفضلتي"
+
+#: favorites/templates/favorites/list.html:11
+#, python-format
+msgid "%(n)s saved product"
+msgid_plural "%(n)s saved products"
+msgstr[0] "%(n)s منتجات محفوظة"
+msgstr[1] "منتج واحد محفوظ"
+msgstr[2] "منتجان محفوظان"
+msgstr[3] "%(n)s منتجات محفوظة"
+msgstr[4] "%(n)s منتجًا محفوظًا"
+msgstr[5] "%(n)s منتج محفوظ"
+
+#: favorites/templates/favorites/list.html:18
+msgid "No favorites yet"
+msgstr "لا توجد منتجات مفضلة بعد"
+
+#: favorites/templates/favorites/list.html:19
+msgid "Tap the ♥ on any product to keep it here for later."
+msgstr "اضغط على ♥ في أي منتج لتحتفظ به هنا لوقت لاحق."
+
+#: favorites/templates/favorites/list.html:20
+msgid "Browse the shop"
+msgstr "تصفح المتجر"
+
+#: favorites/views.py:37
+msgid "Sign in to save your favorites."
+msgstr "سجّل الدخول لحفظ منتجاتك المفضلة."
+
+#: favorites/views.py:46
+msgid "Saved to your favorites."
+msgstr "تمت الإضافة إلى المفضلة."
+
+#: favorites/views.py:46
+msgid "Removed from your favorites."
+msgstr "تمت الإزالة من المفضلة."
+
+#: favorites/views.py:53
+#, python-format
+msgid "%(n)d saved product"
+msgid_plural "%(n)d saved products"
+msgstr[0] "%(n)d منتجات محفوظة"
+msgstr[1] "منتج واحد محفوظ"
+msgstr[2] "منتجان محفوظان"
+msgstr[3] "%(n)d منتجات محفوظة"
+msgstr[4] "%(n)d منتجًا محفوظًا"
+msgstr[5] "%(n)d منتج محفوظ"
+
+#: favorites/views.py:54
+msgid "View favorites"
+msgstr "عرض المفضلة"
+
+#: orders/admin.py:36 orders/templates/orders/checkout.html:14
+msgid "Payment"
+msgstr "الدفع"
+
+#: orders/admin.py:53
+msgid "Orders dashboard"
+msgstr "لوحة الطلبات"
+
+#: orders/forms.py:19
+msgid "Postal code (optional)"
+msgstr "الرمز البريدي (اختياري)"
+
+#: orders/forms.py:24
+msgid "Street, building, apartment"
+msgstr "الشارع، العمارة، الشقة"
+
+#: orders/forms.py:38
+msgid "Enter a Moroccan phone number, e.g. 06 12 34 56 78."
+msgstr "أدخل رقم هاتف مغربي، مثل 06 12 34 56 78."
+
+#: orders/forms.py:44
+msgid "A postal code has 5 digits, e.g. 20000."
+msgstr "يتكون الرمز البريدي من 5 أرقام، مثل 20000."
+
+#: orders/models.py:49
+msgid "Awaiting payment"
+msgstr "في انتظار الدفع"
+
+#: orders/models.py:50 orders/templates/orders/detail.html:16
+msgid "Paid"
+msgstr "مدفوع"
+
+#: orders/models.py:51 orders/templates/orders/detail.html:17
+msgid "Shipped"
+msgstr "تم الشحن"
+
+#: orders/models.py:52 orders/templates/orders/detail.html:18
+msgid "Delivered"
+msgstr "تم التوصيل"
+
+#: orders/models.py:53
+msgid "Cancelled"
+msgstr "ملغى"
+
+#: orders/models.py:57
+msgid "order number"
+msgstr "رقم الطلب"
+
+#: orders/models.py:61
+msgid "customer"
+msgstr "الزبون"
+
+#: orders/models.py:63
+msgid "status"
+msgstr "الحالة"
+
+#: orders/models.py:66
+msgid "full name"
+msgstr "الاسم الكامل"
+
+#: orders/models.py:67
+msgid "phone"
+msgstr "الهاتف"
+
+#: orders/models.py:68
+msgid "address"
+msgstr "العنوان"
+
+#: orders/models.py:69
+msgid "city"
+msgstr "المدينة"
+
+#: orders/models.py:70
+msgid "postal code"
+msgstr "الرمز البريدي"
+
+#: orders/models.py:73
+msgid "subtotal"
+msgstr "المجموع الفرعي"
+
+#: orders/models.py:74
+msgid "delivery"
+msgstr "التوصيل"
+
+#: orders/models.py:75
+msgid "total"
+msgstr "المجموع"
+
+#: orders/models.py:82
+msgid "paid at"
+msgstr "تاريخ الدفع"
+
+#: orders/models.py:86 orders/models.py:115
+msgid "order"
+msgstr "الطلب"
+
+#: orders/models.py:87
+msgid "orders"
+msgstr "الطلبات"
+
+#: orders/models.py:129
+msgid "unit price"
+msgstr "سعر الوحدة"
+
+#: orders/models.py:130
+msgid "quantity"
+msgstr "الكمية"
+
+#: orders/models.py:133
+msgid "order item"
+msgstr "منتج في الطلب"
+
+#: orders/models.py:134
+msgid "order items"
+msgstr "منتجات الطلب"
+
+#: orders/payments.py:89
+msgid "Delivery in Morocco"
+msgstr "التوصيل في المغرب"
+
+#: orders/templates/orders/checkout.html:11
+msgid "Progress"
+msgstr "المراحل"
+
+#: orders/templates/orders/checkout.html:12 templates/base.html:99
+msgid "Cart"
+msgstr "السلة"
+
+#: orders/templates/orders/checkout.html:20
+msgid ""
+"Payments are not set up yet: add your Stripe TEST secret key (sk_test_…) to the .env file, then "
+"restart the server."
+msgstr ""
+"الدفع غير مُعدّ بعد: أضف مفتاح Stripe السري للاختبار (sk_test_…) إلى ملف ‎.env، ثم أعد تشغيل "
+"الخادم."
+
+#: orders/templates/orders/checkout.html:28
+msgid "Delivery details"
+msgstr "معلومات التوصيل"
+
+#: orders/templates/orders/checkout.html:43
+msgid "Your order"
+msgstr "طلبك"
+
+#: orders/templates/orders/checkout.html:65 orders/templates/orders/local_pay.html:41
+#, python-format
+msgid "Pay %(total)s"
+msgstr "ادفع %(total)s"
+
+#: orders/templates/orders/checkout.html:69
+msgid "You'll pay on Stripe's secure page."
+msgstr "ستدفع على صفحة آمنة."
+
+#: orders/templates/orders/checkout.html:73
+msgid "Test mode — no real money"
+msgstr "وضع الاختبار — بدون أموال حقيقية"
+
+#: orders/templates/orders/checkout.html:74
+msgid "Card"
+msgstr "البطاقة"
+
+#: orders/templates/orders/checkout.html:74
+msgid "any future date, any CVC."
+msgstr "أي تاريخ مستقبلي وأي رمز CVC."
+
+#: orders/templates/orders/detail.html:4 orders/templates/orders/detail.html:10
+#: orders/templates/orders/local_pay.html:10
+#, python-format
+msgid "Order %(number)s"
+msgstr "الطلب %(number)s"
+
+#: orders/templates/orders/detail.html:9
+msgid "← My orders"
+msgstr "→ طلباتي"
+
+#: orders/templates/orders/detail.html:11
+#, python-format
+msgid "Placed on %(date)s"
+msgstr "بتاريخ %(date)s"
+
+#: orders/templates/orders/detail.html:15
+msgid "Order status"
+msgstr "حالة الطلب"
+
+#: orders/templates/orders/detail.html:23 orders/templates/orders/success.html:18
+msgid "Items"
+msgstr "المنتجات"
+
+#: orders/templates/orders/detail.html:44 orders/templates/orders/success.html:19
+msgid "Total paid"
+msgstr "المبلغ المدفوع"
+
+#: orders/templates/orders/detail.html:49
+msgid "Delivery address"
+msgstr "عنوان التوصيل"
+
+#: orders/templates/orders/list.html:4 orders/templates/orders/list.html:9 templates/base.html:52
+msgid "My orders"
+msgstr "طلباتي"
+
+#: orders/templates/orders/list.html:10
+msgid "← My account"
+msgstr "→ حسابي"
+
+#: orders/templates/orders/list.html:32
+msgid "No orders yet"
+msgstr "لا توجد طلبات بعد"
+
+#: orders/templates/orders/list.html:33
+msgid "When you buy something, it will appear here."
+msgstr "عندما تشتري شيئًا، سيظهر هنا."
+
+#: orders/templates/orders/local_pay.html:4 orders/templates/orders/local_pay.html:9
+msgid "Test payment"
+msgstr "دفع تجريبي"
+
+#: orders/templates/orders/local_pay.html:14
+msgid "Test page — no real money is charged"
+msgstr "صفحة تجريبية — لن يتم خصم أي مبلغ حقيقي"
+
+#: orders/templates/orders/local_pay.html:15
+msgid "Use the card 4242 4242 4242 4242, any future date and any 3-digit CVC."
+msgstr "استخدم البطاقة 4242 4242 4242 4242 مع أي تاريخ مستقبلي وأي رمز CVC من 3 أرقام."
+
+#: orders/templates/orders/local_pay.html:21
+msgid "Card number"
+msgstr "رقم البطاقة"
+
+#: orders/templates/orders/local_pay.html:28
+msgid "Expiry"
+msgstr "تاريخ الانتهاء"
+
+#: orders/templates/orders/local_pay.html:46
+msgid "Cancel and go back to my cart"
+msgstr "إلغاء والعودة إلى السلة"
+
+#: orders/templates/orders/success.html:4
+msgid "Thank you"
+msgstr "شكرًا"
+
+#: orders/templates/orders/success.html:12
+msgid "Thank you for your order!"
+msgstr "شكرًا على طلبك!"
+
+#: orders/templates/orders/success.html:14
+#, python-format
+msgid "Order <strong>%(number)s</strong> is paid and confirmed."
+msgstr "تم دفع الطلب <strong>%(number)s</strong> وتأكيده."
+
+#: orders/templates/orders/success.html:15
+#, python-format
+msgid "We'll deliver it to %(city)s."
+msgstr "سنوصله إلى %(city)s."
+
+#: orders/templates/orders/success.html:22
+msgid "View order"
+msgstr "عرض الطلب"
+
+#: orders/templates/orders/success.html:27
+msgid "We're confirming your payment…"
+msgstr "نحن نؤكد عملية الدفع…"
+
+#: orders/templates/orders/success.html:28
+msgid "This usually takes a few seconds. Refresh this page in a moment."
+msgstr "يستغرق ذلك عادةً بضع ثوانٍ. حدّث الصفحة بعد لحظة."
+
+#: orders/templates/orders/success.html:29
+msgid "Refresh"
+msgstr "تحديث"
+
+#: orders/views.py:39
+msgid "Your cart is empty."
+msgstr "سلتك فارغة."
+
+#: orders/views.py:50
+msgid "Some items sold out while you were shopping. We updated your cart, please check it."
+msgstr "نفدت بعض المنتجات أثناء تسوقك. قمنا بتحديث سلتك، يرجى مراجعتها."
+
+#: orders/views.py:54
+msgid "Payments are not set up yet (missing Stripe test key)."
+msgstr "الدفع غير مُعدّ بعد (مفتاح Stripe للاختبار مفقود)."
+
+#: orders/views.py:77
+msgid "The payment page could not be opened. Please try again."
+msgstr "تعذر فتح صفحة الدفع. حاول مرة أخرى."
+
+#: orders/views.py:140
+msgid "Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC."
+msgstr ""
+"تم رفض البطاقة. استخدم البطاقة التجريبية 4242 4242 4242 4242 مع أي تاريخ مستقبلي وأي رمز CVC من 3"
+" أرقام."
+
+#: orders/views.py:154
+msgid "Payment cancelled. Your cart is still here."
+msgstr "تم إلغاء الدفع. سلتك ما زالت هنا."
+
+#: reviews/forms.py:11
+msgid "Your rating"
+msgstr "تقييمك"
+
+#: reviews/forms.py:15
+msgid "Please choose from 1 to 5 stars."
+msgstr "اختر من نجمة إلى 5 نجوم."
+
+#: reviews/forms.py:21
+msgid "Title (optional)"
+msgstr "العنوان (اختياري)"
+
+#: reviews/forms.py:21 reviews/templates/reviews/section.html:86
+msgid "Your review"
+msgstr "رأيك"
+
+#: reviews/forms.py:23
+msgid "e.g. Perfect for long runs"
+msgstr "مثال: ممتاز للجري لمسافات طويلة"
+
+#: reviews/forms.py:26
+msgid "How is the fit, the fabric, the comfort?"
+msgstr "ما رأيك في المقاس والقماش والراحة؟"
+
+#: reviews/models.py:18
+msgid "author"
+msgstr "الكاتب"
+
+#: reviews/models.py:23
+msgid "title"
+msgstr "العنوان"
+
+#: reviews/models.py:24 reviews/models.py:30
+msgid "review"
+msgstr "التقييم"
+
+#: reviews/models.py:31
+msgid "reviews"
+msgstr "التقييمات"
+
+#: reviews/templates/reviews/section.html:7
+msgid "Reviews"
+msgstr "التقييمات"
+
+#: reviews/templates/reviews/section.html:16
+#, python-format
+msgid "Based on %(n)s review"
+msgid_plural "Based on %(n)s reviews"
+msgstr[0] "بناءً على %(n)s تقييمات"
+msgstr[1] "بناءً على تقييم واحد"
+msgstr[2] "بناءً على تقييمين"
+msgstr[3] "بناءً على %(n)s تقييمات"
+msgstr[4] "بناءً على %(n)s تقييمًا"
+msgstr[5] "بناءً على %(n)s تقييم"
+
+#: reviews/templates/reviews/section.html:25
+#, python-format
+msgid "%(n)s star:"
+msgid_plural "%(n)s stars:"
+msgstr[0] "%(n)s نجوم:"
+msgstr[1] "نجمة واحدة:"
+msgstr[2] "نجمتان:"
+msgstr[3] "%(n)s نجوم:"
+msgstr[4] "%(n)s نجمة:"
+msgstr[5] "%(n)s نجمة:"
+
+#: reviews/templates/reviews/section.html:32
+msgid "No reviews yet. Tried it on a run? Tell others what you think."
+msgstr "لا توجد تقييمات بعد. جرّبته في الجري؟ شارك رأيك مع الآخرين."
+
+#: reviews/templates/reviews/section.html:38
+msgid "Edit your review"
+msgstr "تعديل تقييمك"
+
+#: reviews/templates/reviews/section.html:38
+msgid "Write a review"
+msgstr "اكتب تقييمًا"
+
+#: reviews/templates/reviews/section.html:50 reviews/templates/reviews/section.html:52
+#, python-format
+msgid "%(n)s out of 5"
+msgstr "%(n)s من 5"
+
+#: reviews/templates/reviews/section.html:61
+msgid "Update review"
+msgstr "تحديث التقييم"
+
+#: reviews/templates/reviews/section.html:61
+msgid "Post review"
+msgstr "نشر التقييم"
+
+#: reviews/templates/reviews/section.html:67
+msgid "Delete your review? This cannot be undone."
+msgstr "حذف تقييمك؟ لا يمكن التراجع عن ذلك."
+
+#: reviews/templates/reviews/section.html:69
+msgid "Delete my review"
+msgstr "حذف تقييمي"
+
+#: reviews/templates/reviews/section.html:75
+msgid "Sign in to write a review"
+msgstr "سجّل الدخول لكتابة تقييم"
+
+#: reviews/templates/reviews/section.html:96
+msgid "Verified buyer"
+msgstr "مشترٍ موثّق"
+
+#: reviews/views.py:43
+msgid "Your review was updated."
+msgstr "تم تحديث تقييمك."
+
+#: reviews/views.py:43
+msgid "Thank you for your review!"
+msgstr "شكرًا على تقييمك!"
+
+#: reviews/views.py:60
+msgid "Your review was deleted."
+msgstr "تم حذف تقييمك."
+
+#: templates/base.html:13
+msgid "Running & walking gear"
+msgstr "معدات الجري والمشي"
+
+#: templates/base.html:14
+msgid "Men's running and walking clothes, inspired by the Atlas mountains."
+msgstr "ملابس رجالية للجري والمشي مستوحاة من جبال الأطلس."
+
+#: templates/base.html:27
+msgid "Skip to content"
+msgstr "انتقل إلى المحتوى"
+
+#: templates/base.html:37
+msgid "Menu"
+msgstr "القائمة"
+
+#: templates/base.html:41
+msgid "Main"
+msgstr "الرئيسية"
+
+#: templates/base.html:48
+msgid "Sign in / Create account"
+msgstr "تسجيل الدخول / إنشاء حساب"
+
+#: templates/base.html:62
+msgid "Search products"
+msgstr "ابحث عن المنتجات"
+
+#: templates/base.html:64
+msgid "Search tees, jackets, shorts…"
+msgstr "قمصان، سترات، شورتات…"
+
+#: templates/base.html:124
+msgid "Made for the trails of the Atlas and the streets of the medina."
+msgstr "صُنع لمسارات الأطلس وأزقة المدينة القديمة."
+
+#: templates/base.html:135
+msgid "Help"
+msgstr "المساعدة"
+
+#: templates/base.html:139
+msgid "Size guide"
+msgstr "دليل المقاسات"
+
+#: templates/base.html:144
+msgid "A portfolio project — no real orders."
+msgstr "مشروع للعرض — لا توجد طلبات حقيقية."
+
+#: templates/base.html:145
+msgid "Photos:"
+msgstr "الصور:"
+
+#: templates/partials/favorite_button.html:15
+#, python-format
+msgid "Save %(name)s to favorites"
+msgstr "إضافة %(name)s إلى المفضلة"
+
+#: templates/partials/favorite_button.html:16
+msgid "Save to favorites"
+msgstr "إضافة إلى المفضلة"
+
+#: templates/partials/field.html:13
+msgid "Show password"
+msgstr "إظهار كلمة المرور"
+
+#: templates/partials/field.html:13
+msgid "Hide password"
+msgstr "إخفاء كلمة المرور"
+
+#: templates/partials/field.html:21
+msgid "Too short (at least 8 characters)"
+msgstr "قصيرة جدًا (8 أحرف على الأقل)"
+
+#: templates/partials/field.html:22
+msgid "Weak"
+msgstr "ضعيفة"
+
+#: templates/partials/field.html:22
+msgid "Fair"
+msgstr "متوسطة"
+
+#: templates/partials/field.html:23
+msgid "Good"
+msgstr "جيدة"
+
+#: templates/partials/field.html:23
+msgid "Strong"
+msgstr "قوية"
+
+#: templates/partials/field.html:24
+msgid "Password strength:"
+msgstr "قوة كلمة المرور:"
+
+#: templates/partials/field.html:31
+msgid "Passwords match"
+msgstr "كلمتا المرور متطابقتان"
+
+#: templates/partials/field.html:31
+msgid "Passwords don’t match"
+msgstr "كلمتا المرور غير متطابقتين"
+
+#: templates/partials/product_card.html:25
+msgid "Rating:"
+msgstr "التقييم:"
+
+#: templates/partials/product_card.html:33
+msgid "Colors"
+msgstr "الألوان"
+
+#: templates/partials/stars.html:9
+#, python-format
+msgid "%(n)s out of 5 stars"
+msgstr "%(n)s من 5 نجوم"
+

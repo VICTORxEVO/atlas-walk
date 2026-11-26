@@ -41,6 +41,9 @@ ALLOWED_HOSTS = []
 # Application definition
 
 INSTALLED_APPS = [
+    # Must come before the admin: adds name_en / name_fr / name_ar columns
+    # for the product texts listed in catalog/translation.py
+    'modeltranslation',
     'django.contrib.admin',
     'django.contrib.auth',
     'django.contrib.contenttypes',
@@ -149,6 +152,11 @@ LANGUAGES = [
 
 # Where our translation files (.po / .mo) will be stored
 LOCALE_PATHS = [BASE_DIR / 'locale']
+
+# Product content (names, descriptions) is translated in the database.
+# If a French or Arabic text is missing, the English one is shown instead.
+MODELTRANSLATION_DEFAULT_LANGUAGE = 'en'
+MODELTRANSLATION_FALLBACK_LANGUAGES = ('en',)
 
 TIME_ZONE = 'Africa/Casablanca'
 

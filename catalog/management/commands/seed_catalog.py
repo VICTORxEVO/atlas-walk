@@ -5,6 +5,7 @@ It fills the database with the basic lists the store needs (categories,
 sizes, colors). Safe to run many times: it never creates duplicates.
 """
 from django.core.management.base import BaseCommand
+from django.utils import translation
 
 from catalog.models import Category, Color, Size
 
@@ -34,6 +35,8 @@ COLORS = [
 class Command(BaseCommand):
     help = 'Create the default categories, sizes and colors.'
 
+    # Sample data is written in English (the *_en columns), whatever language is active
+    @translation.override('en')
     def handle(self, *args, **options):
         for order, (name, description) in enumerate(CATEGORIES):
             # get_or_create: create only if it does not exist yet

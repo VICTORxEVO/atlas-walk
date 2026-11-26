@@ -11,6 +11,7 @@ from decimal import Decimal
 
 from django.core.management import call_command
 from django.core.management.base import BaseCommand
+from django.utils import translation
 
 from catalog.models import Category, Color, Product, ProductVariant, Size
 
@@ -47,6 +48,8 @@ PRODUCTS = [
 class Command(BaseCommand):
     help = 'Create sample products for development.'
 
+    # Sample data is written in English (the *_en columns), whatever language is active
+    @translation.override('en')
     def handle(self, *args, **options):
         # Make sure categories, sizes and colors exist first
         call_command('seed_catalog', stdout=self.stdout)
@@ -72,3 +75,5 @@ class Command(BaseCommand):
             self.stdout.write(f'  Product   {name:<24} created')
 
         self.stdout.write(self.style.SUCCESS('Sample products done.'))
+        # French and Arabic names and descriptions
+        call_command('translate_catalog', stdout=self.stdout)

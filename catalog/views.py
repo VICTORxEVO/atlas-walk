@@ -60,11 +60,16 @@ def apply_filters(products, data):
     if query:
         # Q objects let us combine conditions with | (OR)
         # icontains = "contains, ignoring upper/lower case"
-        products = products.filter(
-            Q(name__icontains=query)
-            | Q(description__icontains=query)
-            | Q(category__name__icontains=query)
-        )
+        # We look in every language (name_en, name_fr, name_ar...), so
+        # "veste" finds the jacket even on the English page.
+        condition = Q()
+        for code, _name in settings.LANGUAGES:
+            condition |= (
+                Q(**{f'name_{code}__icontains': query})
+                | Q(**{f'description_{code}__icontains': query})
+                | Q(**{f'category__name_{code}__icontains': query})
+            )
+        products = products.filter(condition).distinct()
 
     if data.get('min_price') is not None:
         products = products.filter(price__gte=data['min_price'])  # gte = greater than or equal

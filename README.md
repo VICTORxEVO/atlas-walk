@@ -28,7 +28,23 @@ python manage.py runserver
 ```
 Then open http://127.0.0.1:8000/ (store) and http://127.0.0.1:8000/en/admin/ (admin).
 
-## Test payments (Stripe)
+## Translations (English, French, Arabic)
+- **Interface texts** (buttons, titles, messages) are marked with `{% translate %}` / `_()` and translated in
+  `locale/translations_data.py`. After changing texts:
+  ```powershell
+  python manage.py translations extract   # find new or changed texts
+  python locale/fill_translations.py      # copy the translations into the .po files
+  python manage.py translations compile   # build the .mo files Django reads
+  ```
+  (This replaces Django's `makemessages`, which needs GNU gettext, not available on Windows.)
+- **Product content** (names, descriptions, categories, colors) is translated in the database with
+  django-modeltranslation: the admin shows one field per language. Missing French or Arabic texts fall back
+  to English. `python manage.py translate_catalog` fills the sample products.
+
+## Test payments
+Without a Stripe key, the store uses a **local test payment page** (development only): pay with the card
+`4242 4242 4242 4242`, any future date and any 3-digit CVC. Stripe is optional:
+
 1. Create a free Stripe account and stay in **test mode**.
 2. Copy `.env.example` to `.env` and paste your **test** secret key (`sk_test_…`). Live keys are refused.
 3. Restart the server. At checkout, pay with the test card `4242 4242 4242 4242`, any future date, any CVC.
