@@ -1,0 +1,362 @@
+/* ==========================================================================
+   Atlas Walk — admin theme (light + dark)
+   Loaded by templates/admin/base_site.html, after Django's own CSS.
+
+   HOW THE THEME WORKS
+   Django's admin has a theme button (top right) that cycles between
+   "auto" (follow the device), "light" and "dark". It writes the choice on
+   <html data-theme="...">. We define our own colour tokens (--aw-*) for each
+   case, then point all of Django's colour variables at them, so every admin
+   page (lists, forms, calendars, our dashboard) follows the same palette.
+   ========================================================================== */
+
+/* ---------- 1. Light tokens (default) ---------- */
+:root {
+  color-scheme: light;
+  --aw-bg: #F7F5F0;           /* page */
+  --aw-surface: #FFFFFF;      /* cards */
+  --aw-surface-2: #FAF8F4;    /* table headers, row hover */
+  --aw-surface-3: #EFEBE2;    /* chips, selected */
+  --aw-border: #E2DDD2;
+  --aw-hairline: #F0ECE3;
+  --aw-input-bg: #FFFFFF;
+  --aw-input-border: #D8D2C4;
+  --aw-text: #1F1F1C;
+  --aw-muted: #6B6B63;
+  --aw-accent: #556B2F;       /* olive: buttons, bars */
+  --aw-accent-hover: #3F5122;
+  --aw-accent-fg: #FFFFFF;    /* text on olive */
+  --aw-accent-soft: #E6EBDC;
+  --aw-link: #556B2F;
+  --aw-link-hover: #3F5122;
+  --aw-danger: #A0482F;
+  --aw-danger-hover: #843A24;
+  --aw-danger-fg: #FFFFFF;
+  --aw-ok-bg: #E6EBDC;   --aw-ok-fg: #3F5122;
+  --aw-warn-bg: #F5E9D6; --aw-warn-fg: #6B4A12;
+  --aw-err-bg: #F4DED8;  --aw-err-fg: #7A2E1A;
+  --aw-shadow: 0 1px 2px rgb(0 0 0 / .04), 0 4px 16px rgb(0 0 0 / .04);
+}
+
+/* ---------- 2. Dark tokens ----------
+   No white anywhere: layered near-blacks with a hint of olive, light text,
+   and a brighter olive accent so buttons and links stay readable. */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --aw-bg: #0E100C;
+    --aw-surface: #161913;
+    --aw-surface-2: #1C2018;
+    --aw-surface-3: #252A1F;
+    --aw-border: #2C3226;
+    --aw-hairline: #22271D;
+    --aw-input-bg: #11140F;
+    --aw-input-border: #353C2D;
+    --aw-text: #ECEDE6;
+    --aw-muted: #A2A796;
+    --aw-accent: #A3B86C;
+    --aw-accent-hover: #BACC88;
+    --aw-accent-fg: #12150E;
+    --aw-accent-soft: #263020;
+    --aw-link: #B5C985;
+    --aw-link-hover: #CEDDA6;
+    --aw-danger: #E07A5F;
+    --aw-danger-hover: #EA957E;
+    --aw-danger-fg: #1A0F0B;
+    --aw-ok-bg: #1F2A16;   --aw-ok-fg: #C5D99A;
+    --aw-warn-bg: #2E2414; --aw-warn-fg: #E8C98A;
+    --aw-err-bg: #321914;  --aw-err-fg: #F0A893;
+    --aw-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+  }
+}
+/* Same dark values when "dark" is picked with the theme button */
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --aw-bg: #0E100C;
+  --aw-surface: #161913;
+  --aw-surface-2: #1C2018;
+  --aw-surface-3: #252A1F;
+  --aw-border: #2C3226;
+  --aw-hairline: #22271D;
+  --aw-input-bg: #11140F;
+  --aw-input-border: #353C2D;
+  --aw-text: #ECEDE6;
+  --aw-muted: #A2A796;
+  --aw-accent: #A3B86C;
+  --aw-accent-hover: #BACC88;
+  --aw-accent-fg: #12150E;
+  --aw-accent-soft: #263020;
+  --aw-link: #B5C985;
+  --aw-link-hover: #CEDDA6;
+  --aw-danger: #E07A5F;
+  --aw-danger-hover: #EA957E;
+  --aw-danger-fg: #1A0F0B;
+  --aw-ok-bg: #1F2A16;   --aw-ok-fg: #C5D99A;
+  --aw-warn-bg: #2E2414; --aw-warn-fg: #E8C98A;
+  --aw-err-bg: #321914;  --aw-err-fg: #F0A893;
+  --aw-shadow: 0 1px 2px rgb(0 0 0 / .4), 0 8px 24px rgb(0 0 0 / .35);
+}
+
+/* ---------- 3. Point Django's variables at our tokens ----------
+   "html:root" is a little stronger than Django's own selectors, so these
+   win in auto, light and dark mode alike. */
+html:root {
+  --primary: var(--aw-accent);
+  --secondary: var(--aw-accent-hover);
+  --accent: var(--aw-accent);
+  --primary-fg: var(--aw-accent-fg);
+  --body-fg: var(--aw-text);
+  --body-bg: var(--aw-bg);
+  --body-quiet-color: var(--aw-muted);
+  --body-medium-color: var(--aw-muted);
+  --body-loud-color: var(--aw-text);
+  --header-color: var(--aw-muted);
+  --header-branding-color: var(--aw-text);
+  --header-bg: var(--aw-surface);
+  --header-link-color: var(--aw-text);
+  --breadcrumbs-fg: var(--aw-muted);
+  --breadcrumbs-link-fg: var(--aw-link);
+  --breadcrumbs-bg: transparent;
+  --link-fg: var(--aw-link);
+  --link-hover-color: var(--aw-link-hover);
+  --link-selected-fg: var(--aw-link-hover);
+  --hairline-color: var(--aw-hairline);
+  --border-color: var(--aw-border);
+  --error-fg: var(--aw-danger);
+  --message-success-bg: var(--aw-ok-bg);
+  --message-warning-bg: var(--aw-warn-bg);
+  --message-error-bg: var(--aw-err-bg);
+  --darkened-bg: var(--aw-surface-2);
+  --selected-bg: var(--aw-surface-3);
+  --selected-row: var(--aw-accent-soft);
+  --button-fg: var(--aw-accent-fg);
+  --button-bg: var(--aw-accent);
+  --button-hover-bg: var(--aw-accent-hover);
+  --default-button-bg: var(--aw-accent);
+  --default-button-hover-bg: var(--aw-accent-hover);
+  --close-button-bg: var(--aw-surface-3);
+  --close-button-hover-bg: var(--aw-border);
+  --delete-button-bg: var(--aw-danger);
+  --delete-button-hover-bg: var(--aw-danger-hover);
+  --object-tools-fg: var(--aw-accent-fg);
+  --object-tools-bg: var(--aw-accent);
+  --object-tools-hover-bg: var(--aw-accent-hover);
+  --font-family-primary: 'Inter', system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+/* ---------- 4. Page ---------- */
+html, body {
+  font-family: var(--font-family-primary);
+  background: var(--aw-bg);
+  color: var(--aw-text);
+}
+#container, #main, .main { background: var(--aw-bg); }
+#content { padding: 28px 32px; }
+#content h1, #content h2, #content h3 { color: var(--aw-text); }
+#content h1 { font-size: 24px; font-weight: 600; letter-spacing: -.01em; margin: 0 0 16px; }
+#content-main { width: 100%; }
+a:link, a:visited { color: var(--aw-link); }
+a:hover, a:focus { color: var(--aw-link-hover); }
+hr { background: var(--aw-border); }
+
+/* ---------- 5. Header ---------- */
+#header {
+  background: var(--aw-surface);
+  color: var(--aw-muted);
+  border-bottom: 1px solid var(--aw-border);
+  padding: 14px 32px;
+}
+#branding h1, #site-name { margin: 0; }
+#site-name a:link, #site-name a:visited {
+  font-size: 15px; font-weight: 700; letter-spacing: .12em; text-transform: uppercase;
+  color: var(--aw-text);
+}
+#site-name span { color: var(--aw-accent); font-weight: 600; }
+#user-tools { font-size: 13px; color: var(--aw-muted); }
+#user-tools a, #logout-form button { color: var(--aw-link); font-weight: 600; border-bottom: 0; }
+#user-tools a:hover, #logout-form button:hover { color: var(--aw-link-hover); text-decoration: underline; }
+.theme-toggle svg { fill: var(--aw-text); color: var(--aw-text); }
+
+.breadcrumbs { padding: 12px 32px; font-size: 13px; background: transparent; color: var(--aw-muted); }
+.breadcrumbs a { color: var(--aw-link); }
+
+/* ---------- 6. Cards (modules) ---------- */
+.module, .inline-group, #changelist-filter, .submit-row, div.actions, .paginator, .selector .selector-available, .selector .selector-chosen {
+  background: var(--aw-surface);
+  border: 1px solid var(--aw-border);
+  border-radius: 14px;
+  color: var(--aw-text);
+}
+.module, .inline-group { box-shadow: var(--aw-shadow); overflow: hidden; margin-bottom: 20px; }
+.module h2, .module caption, .inline-group h2, #changelist-filter h2, #changelist-filter h3,
+.selector-available h2, .selector-chosen h2 {
+  background: var(--aw-surface);
+  color: var(--aw-text);
+  font-size: 14px;
+  font-weight: 600;
+  padding: 14px 18px;
+  border-bottom: 1px solid var(--aw-border);
+  text-align: start;
+}
+.module h2 a, .module caption a, .module caption a:link, .module caption a:visited { color: var(--aw-text); }
+.module h2 a:hover, .module caption a:hover { color: var(--aw-link-hover); }
+.selector-chosen h2 { background: var(--aw-accent); color: var(--aw-accent-fg); }
+.selector-chosen-title, .selector-available-title { background: var(--aw-surface-2); color: var(--aw-text); }
+fieldset.module { padding: 0; }
+.module table, .module th, .module td { background: transparent; color: var(--aw-text); }
+.module td, .module th { border-bottom: 1px solid var(--aw-hairline); }
+.module tr:last-child td, .module tr:last-child th { border-bottom: 0; }
+#content-related .module h2 { background: var(--aw-surface); }
+#recent-actions-module li { color: var(--aw-text); }
+.mini, .quiet, .help, .help-tooltip, .help span, div.help, p.help { color: var(--aw-muted); }
+
+/* ---------- 7. Tables (change list) ---------- */
+#changelist-form .results { overflow-x: auto; }
+#changelist .results, #changelist .paginator { border-radius: 14px; }
+table { border-color: var(--aw-border); }
+thead th, tfoot td, #result_list thead th {
+  background: var(--aw-surface-2);
+  color: var(--aw-muted);
+  font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .05em;
+  border-bottom: 1px solid var(--aw-border);
+  border-top: 0;
+}
+thead th a:link, thead th a:visited { color: var(--aw-muted); }
+#result_list thead th { padding: 12px 14px; }
+#result_list tbody td, #result_list tbody th {
+  padding: 12px 14px; border-bottom: 1px solid var(--aw-hairline);
+  font-size: 14px; color: var(--aw-text); background: transparent;
+}
+#result_list tbody tr:hover td, #result_list tbody tr:hover th { background: var(--aw-surface-2); }
+#result_list tbody tr.selected td, #result_list tbody tr.selected th { background: var(--aw-accent-soft); }
+#result_list a:link, #result_list a:visited { color: var(--aw-text); font-weight: 600; }
+#result_list a:hover { color: var(--aw-link-hover); }
+tr.row1 td, tr.row2 td, tr.row1, tr.row2 { background: transparent; }
+thead th.sorted .text a, .sortoptions a { color: var(--aw-text); }
+#changelist-filter li a, #changelist-filter a:link { color: var(--aw-link); }
+#changelist-filter li.selected a { color: var(--aw-text); font-weight: 600; }
+#changelist-filter li.selected { border-inline-start-color: var(--aw-accent); }
+.paginator { font-size: 13px; color: var(--aw-muted); padding: 12px 16px; }
+.paginator a:link, .paginator a:visited { background: var(--aw-surface-3); color: var(--aw-text); border-radius: 6px; }
+.paginator .this-page { color: var(--aw-accent); font-weight: 700; }
+.xfull, .date-hierarchy, ul.toplinks { color: var(--aw-muted); }
+.toplinks a { color: var(--aw-link); }
+
+/* ---------- 8. Forms ---------- */
+.form-row { padding: 14px 18px; border-bottom: 1px solid var(--aw-hairline); }
+.form-row label, .aligned label { font-size: 13px; font-weight: 600; color: var(--aw-text); }
+.readonly, div.readonly { color: var(--aw-text); }
+input[type=text], input[type=password], input[type=email], input[type=url], input[type=number],
+input[type=tel], input[type=search], input[type=date], input[type=time], input[type=datetime-local],
+select, textarea, .vTextField {
+  border: 1px solid var(--aw-input-border);
+  border-radius: 8px;
+  background: var(--aw-input-bg);
+  color: var(--aw-text);
+  padding: 8px 10px;
+  font: inherit;
+  font-size: 14px;
+  max-width: 100%;
+}
+input::placeholder, textarea::placeholder { color: var(--aw-muted); opacity: .8; }
+input:focus, select:focus, textarea:focus {
+  outline: 2px solid var(--aw-accent);
+  outline-offset: 0;
+  border-color: var(--aw-accent);
+}
+select option { background: var(--aw-input-bg); color: var(--aw-text); }
+select[multiple] { min-height: 120px; }
+.errornote, ul.errorlist li { background: var(--aw-err-bg); color: var(--aw-err-fg); border-radius: 8px; border: 0; }
+.errors input, .errors select, .errors textarea { border-color: var(--aw-danger); }
+
+/* Calendar and clock pop-ups */
+.calendarbox, .clockbox { background: var(--aw-surface); border: 1px solid var(--aw-border); color: var(--aw-text); box-shadow: var(--aw-shadow); }
+.calendar caption, .calendarbox h2, .clockbox h2 { background: var(--aw-accent); color: var(--aw-accent-fg); }
+.calendar td, .calendar th { background: var(--aw-surface); color: var(--aw-text); border-color: var(--aw-hairline); }
+.calendar td a:hover, .calendar td.selected a { background: var(--aw-accent); color: var(--aw-accent-fg); }
+.calendar td.nonday { background: var(--aw-surface-2); }
+.calendar-cancel, .calendarbox .calendar-cancel { background: var(--aw-surface-2); }
+.calendar-cancel a, .timelist a { color: var(--aw-link); }
+.datetimeshortcuts a { color: var(--aw-link); }
+
+/* ---------- 9. Buttons ---------- */
+.button, input[type=submit], input[type=button], .submit-row input, a.button {
+  background: var(--aw-accent);
+  color: var(--aw-accent-fg);
+  border: 1px solid var(--aw-accent);
+  border-radius: 999px;
+  padding: 9px 18px;
+  font: inherit; font-size: 13px; font-weight: 600;
+  cursor: pointer;
+  transition: background .15s, border-color .15s, color .15s;
+}
+.button:hover, input[type=submit]:hover, input[type=button]:hover, a.button:hover, .submit-row input:hover {
+  background: var(--aw-accent-hover); border-color: var(--aw-accent-hover); color: var(--aw-accent-fg);
+}
+.button.default, input[type=submit].default, .submit-row input.default { background: var(--aw-accent); color: var(--aw-accent-fg); }
+.submit-row {
+  padding: 14px 18px;
+  margin: 20px 0 0;
+  display: flex; flex-wrap: wrap; align-items: center; gap: 10px;
+}
+.submit-row a.deletelink, .submit-row a.deletelink:link, .submit-row a.deletelink:visited {
+  background: transparent; color: var(--aw-danger); border: 1px solid var(--aw-danger);
+  border-radius: 999px; padding: 9px 18px; height: auto; font-size: 13px; font-weight: 600;
+}
+.submit-row a.deletelink:hover { background: var(--aw-danger); color: var(--aw-danger-fg); }
+.submit-row a.closelink, .submit-row a.closelink:link { background: var(--aw-surface-3); color: var(--aw-text); border-radius: 999px; }
+.delete-confirmation form input[type="submit"] { background: var(--aw-danger); border-color: var(--aw-danger); color: var(--aw-danger-fg); }
+.delete-confirmation form .cancel-link { background: var(--aw-surface-3); color: var(--aw-text); border-radius: 999px; }
+
+/* "Dashboard" and "Add" buttons at the top of the list */
+.object-tools a, .object-tools a:link, .object-tools a:visited {
+  background: var(--aw-accent);
+  color: var(--aw-accent-fg);
+  border-radius: 999px;
+  font-size: 13px; font-weight: 600;
+  padding: 8px 16px;
+}
+.object-tools a:hover { background: var(--aw-accent-hover); color: var(--aw-accent-fg); }
+.object-tools li a.viewsitelink, .object-tools li a.viewsitelink:link, .object-tools li a.viewsitelink:visited {
+  background: transparent; color: var(--aw-link); border: 1px solid var(--aw-accent);
+}
+.object-tools li a.viewsitelink:hover { background: var(--aw-accent-soft); color: var(--aw-link-hover); }
+
+/* ---------- 10. Search and action bar ---------- */
+#toolbar { background: transparent; border: 0; padding: 0 0 12px; color: var(--aw-muted); }
+#changelist #toolbar form input[type=text] { border-radius: 999px; padding: 8px 14px; }
+div.actions { padding: 10px 14px; margin-bottom: 12px; color: var(--aw-text); }
+div.actions label, div.actions span, .action-counter { color: var(--aw-text); }
+div.actions select { border-radius: 999px; }
+
+/* ---------- 11. Messages ---------- */
+ul.messagelist li {
+  border-radius: 10px; padding-block: 12px; margin: 0 0 10px;
+  border: 0; font-size: 14px;
+}
+ul.messagelist li.success, ul.messagelist li.info { background-color: var(--aw-ok-bg); color: var(--aw-ok-fg); }
+ul.messagelist li.warning { background-color: var(--aw-warn-bg); color: var(--aw-warn-fg); }
+ul.messagelist li.error { background-color: var(--aw-err-bg); color: var(--aw-err-fg); }
+ul.messagelist li a { color: inherit; text-decoration: underline; }
+
+/* ---------- 12. Side navigation ---------- */
+#nav-sidebar { background: var(--aw-bg); border-inline-end: 1px solid var(--aw-border); }
+#nav-sidebar .module { box-shadow: none; }
+#nav-sidebar .current-model { background: var(--aw-accent-soft); }
+#nav-sidebar .current-model a { color: var(--aw-text); font-weight: 600; }
+#toggle-nav-sidebar { background: var(--aw-surface); color: var(--aw-link); border-color: var(--aw-border); }
+#nav-filter { background: var(--aw-input-bg); color: var(--aw-text); border-color: var(--aw-input-border); }
+
+/* ---------- 13. Login page ---------- */
+body.login { background: var(--aw-bg); min-height: 100vh; }
+.login #container { background: var(--aw-surface); border: 1px solid var(--aw-border); border-radius: 14px; box-shadow: var(--aw-shadow); overflow: hidden; }
+.login #header { padding: 18px 24px; }
+.login #content { padding: 24px; }
+.login .submit-row { border: 0; padding: 8px 0 0; margin: 0; background: transparent; }
+
+/* ---------- 14. Phones ---------- */
+@media (max-width: 767px) {
+  #content { padding: 20px 16px; }
+  #header { padding: 12px 16px; }
+  .breadcrumbs { padding: 10px 16px; }
+}

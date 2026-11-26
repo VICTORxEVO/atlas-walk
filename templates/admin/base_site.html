@@ -1,0 +1,26 @@
+{% extends "admin/base.html" %}
+{% load static %}
+{% comment %}
+  Overrides Django's admin base template. Adds the Atlas Walk theme
+  (static/css/admin.css) and the Inter font, and sets the header text.
+{% endcomment %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{% static 'css/admin.css' %}">
+{% endblock %}
+
+{% block title %}{% if subtitle %}{{ subtitle }} | {% endif %}{{ title }} | Atlas Walk admin{% endblock %}
+
+{% block branding %}
+<div id="site-name"><a href="{% url 'admin:index' %}">Atlas Walk <span>admin</span></a></div>
+{# Theme button (auto / light / dark). Signed-in users get it next to "Log out". #}
+{% if user.is_anonymous %}
+  {% include "admin/color_theme_toggle.html" %}
+{% endif %}
+{% endblock %}
+
+{% block nav-global %}{% endblock %}
