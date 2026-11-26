@@ -1,0 +1,76 @@
+"""Tests for the local test payment page (used when DEBUG is on and no Stripe key is set)."""
+from decimal import Decimal
+
+from django.contrib.auth import get_user_model
+from django.test import TestCase, override_settings
+from django.urls import reverse
+from django.utils import translation
+
+from catalog.models import Category, Color, Product, ProductVariant, Size
+
+from .models import Order
+
+User = get_user_model()
+CARD = {'card_number': '4242 4242 4242 4242', 'expiry': '12/34', 'cvc': '123'}
+
+
+@override_settings(DEBUG=True, STRIPE_SECRET_KEY='', STRIPE_WEBHOOK_SECRET='')
+class LocalPaymentTests(TestCase):
+    def setUp(self):
+        translation.activate('en')
+        self.addCleanup(translation.deactivate)
+        self.product = Product.objects.create(category=Category.objects.create(name='Tees'),
+                                              name='Atlas Tee', price=Decimal('249'))
+        self.variant = ProductVariant.objects.create(
+            product=self.product, size=Size.objects.create(name='M'),
+            color=Color.objects.create(name='Olive', hex_code='#556B2F'), stock=5)
+        self.user = User.objects.create_user('sara@example.com', 'sara@example.com', 'x-Pass-2026', first_name='Sara')
+        self.client.force_login(self.user)
+        self.client.post(reverse('cart:add'), {'product': self.product.id, 'size': self.variant.size_id,
+                                               'color': self.variant.color_id, 'quantity': 2})
+        self.address = {'full_name': 'Sara Amrani', 'phone': '0612345678', 'address': '12 Rue Atlas',
+                        'city': 'Marrakech', 'postal_code': '40000'}
+
+    def start_order(self):
+        response = self.client.post(reverse('orders:checkout'), self.address)
+        order = Order.objects.get()
+        self.assertRedirects(response, reverse('orders:local_pay', args=[order.pk]),
+                             status_code=303, fetch_redirect_response=False)
+        return order
+
+    def test_checkout_goes_to_local_test_page(self):
+        order = self.start_order()
+        self.assertTrue(order.stripe_session_id.startswith('local_'))
+        self.assertContains(self.client.get(reverse('orders:local_pay', args=[order.pk])), 'no real money')
+
+    def test_wrong_card_is_declined(self):
+        order = self.start_order()
+        response = self.client.post(reverse('orders:local_pay', args=[order.pk]),
+                                    {**CARD, 'card_number': '4000 0000 0000 0002'})
+        self.assertContains(response, 'Card declined')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_test_card_pays_and_takes_stock(self):
+        order = self.start_order()
+        response = self.client.post(reverse('orders:local_pay', args=[order.pk]), CARD)
+        self.assertRedirects(response, f"{reverse('orders:success')}?session_id={order.stripe_session_id}",
+                             fetch_redirect_response=False)
+        self.assertContains(self.client.get(response.url), 'Thank you for your order')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 3)
+        self.assertNotIn('cart', self.client.session)
+
+    def test_cannot_pay_someone_elses_order(self):
+        order = self.start_order()
+        other = User.objects.create_user('omar@example.com', 'omar@example.com', 'x-Pass-2026')
+        self.client.force_login(other)
+        self.assertEqual(self.client.get(reverse('orders:local_pay', args=[order.pk])).status_code, 404)
+
+    @override_settings(DEBUG=False)
+    def test_local_page_is_off_in_production(self):
+        self.client.post(reverse('orders:checkout'), self.address)  # no key + DEBUG off -> refused
+        self.assertFalse(Order.objects.exists())
+        self.assertEqual(self.client.get(reverse('orders:local_pay', args=[1])).status_code, 404)

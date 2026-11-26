@@ -12,8 +12,10 @@ How a payment works (Stripe Checkout):
   5. (Optional) Stripe also calls our webhook in the background, in case the
      customer closes the tab before coming back.
 """
+import secrets
 from datetime import timedelta
 from decimal import Decimal
+from types import SimpleNamespace
 
 import stripe
 from django.conf import settings
@@ -34,8 +36,17 @@ class PaymentsNotConfigured(Exception):
     """No Stripe key in .env yet."""
 
 
+def provider():
+    """Which payment page to use: Stripe test mode, or the local test page (development only)."""
+    if settings.STRIPE_SECRET_KEY.startswith('sk_test_'):
+        return 'stripe'
+    if settings.DEBUG:
+        return 'local'  # DEBUG is off on a real server, so this never runs online
+    return None
+
+
 def payments_ready():
-    return settings.STRIPE_SECRET_KEY.startswith('sk_test_')
+    return provider() is not None
 
 
 def to_cents(amount: Decimal) -> int:
@@ -45,8 +56,14 @@ def to_cents(amount: Decimal) -> int:
 
 def create_checkout_session(request, order):
     """Ask Stripe for a payment page for this order. Returns the Stripe session."""
+    if provider() == 'local':
+        # Local test page: no Stripe involved, just a fake session id and our own page
+        order.stripe_session_id = f'local_{order.pk}_{secrets.token_hex(8)}'
+        order.save(update_fields=['stripe_session_id'])
+        return SimpleNamespace(id=order.stripe_session_id, url=reverse('orders:local_pay', args=[order.pk]))
+
     # Only TEST keys are accepted: this is a portfolio shop, never real money
-    if not payments_ready():
+    if provider() != 'stripe':
         raise PaymentsNotConfigured
 
     line_items = [
@@ -94,6 +111,8 @@ def retrieve_session(session_id):
 
 def expire_session(session_id):
     """Close a Stripe payment page, so a cancelled order can't be paid later."""
+    if not session_id.startswith('cs_'):
+        return  # local test page: nothing to close on Stripe's side
     try:
         stripe.checkout.Session.expire(session_id, api_key=settings.STRIPE_SECRET_KEY)
     except stripe.StripeError:

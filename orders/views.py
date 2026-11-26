@@ -1,4 +1,5 @@
 import logging
+import re
 
 import stripe
 from django.conf import settings
@@ -7,6 +8,7 @@ from django.contrib.auth.decorators import login_required
 from django.db import transaction
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
+from django.urls import reverse
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
@@ -95,12 +97,12 @@ def checkout(request):
 def checkout_success(request):
     """Stripe sends the customer here after paying: ?session_id=cs_test_..."""
     session_id = request.GET.get('session_id', '')
-    if not session_id.startswith('cs_'):
+    if not session_id.startswith(('cs_', 'local_')):
         raise Http404
     # user=request.user: you can only ever see YOUR order
     order = get_object_or_404(Order, stripe_session_id=session_id, user=request.user)
 
-    if order.status == Order.Status.PENDING:
+    if order.status == Order.Status.PENDING and session_id.startswith('cs_'):
         # Never trust the URL alone: ask Stripe if it's really paid
         try:
             session = payments.retrieve_session(session_id)
@@ -115,6 +117,28 @@ def checkout_success(request):
         del request.session[CHECKOUT_SESSION_KEY]
 
     return render(request, 'orders/success.html', {'order': order})
+
+
+@login_required
+def local_pay(request, pk):
+    """
+    The local TEST payment page. It looks like a card form, but nothing is
+    charged. It only exists when DEBUG is on and no Stripe key is set.
+    """
+    if payments.provider() != 'local':
+        raise Http404
+    order = get_object_or_404(Order, pk=pk, user=request.user)
+    if order.status != Order.Status.PENDING:
+        return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
+
+    if request.method == 'POST':
+        card = re.sub(r'\s', '', request.POST.get('card_number', ''))
+        cvc = request.POST.get('cvc', '').strip()
+        if card == '4242424242424242' and re.fullmatch(r'\d{3}', cvc) and request.POST.get('expiry', '').strip():
+            payments.mark_order_paid(order.pk, 'local_test')
+            return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
+        messages.error(request, _('Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC.'))
+    return render(request, 'orders/local_pay.html', {'order': order})
 
 
 @login_required

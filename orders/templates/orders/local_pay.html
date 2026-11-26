@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% load i18n store_tags %}
+
+{% block title %}{% translate "Test payment" %}{% endblock %}
+
+{% block content %}
+<div class="container section" style="padding-top:0">
+  <header class="page-head">
+    <h1>{% translate "Test payment" %}</h1>
+    <p class="muted">{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</p>
+  </header>
+
+  <div class="test-card-hint" style="max-width:520px">
+    <strong>{% translate "Test page — no real money is charged" %}</strong>
+    {% translate "Use the card 4242 4242 4242 4242, any future date and any 3-digit CVC." %}
+  </div>
+
+  <form method="post" class="account-card form-stack" style="max-width:520px; margin-top:20px" novalidate>
+    {% csrf_token %}
+    <div class="field">
+      <label for="card_number">{% translate "Card number" %}</label>
+      <div class="field-control">
+        <input id="card_number" name="card_number" inputmode="numeric" autocomplete="cc-number" value="4242 4242 4242 4242">
+      </div>
+    </div>
+    <div class="form-row">
+      <div class="field">
+        <label for="expiry">{% translate "Expiry" %}</label>
+        <div class="field-control">
+          <input id="expiry" name="expiry" autocomplete="cc-exp" value="12/34">
+        </div>
+      </div>
+      <div class="field">
+        <label for="cvc">CVC</label>
+        <div class="field-control">
+          <input id="cvc" name="cvc" inputmode="numeric" autocomplete="cc-csc" value="123">
+        </div>
+      </div>
+    </div>
+    <button type="submit" class="btn btn--block">
+      {% blocktranslate with total=order.total|money %}Pay {{ total }}{% endblocktranslate %}
+    </button>
+  </form>
+
+  <p class="summary-note" style="margin-top:16px">
+    <a href="{% url 'orders:cancel' order.pk %}" class="link-arrow">{% translate "Cancel and go back to my cart" %}</a>
+  </p>
+</div>
+{% endblock %}
