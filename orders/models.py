@@ -10,9 +10,37 @@ deleted), old orders and receipts still show what the customer really paid.
 from decimal import Decimal
 
 from django.conf import settings
-from django.db import models
+from django.db import models, transaction
+from django.utils import timezone
 from django.urls import reverse
 from django.utils.translation import gettext_lazy as _
+
+
+class DailyOrderCounter(models.Model):
+    """How many orders were numbered on one day. One row per day."""
+
+    day = models.DateField(unique=True)
+    last = models.PositiveIntegerField(default=0)
+
+    def __str__(self):
+        return f'{self.day}: {self.last}'
+
+
+def next_order_number():
+    """
+    The next order number of today: 2026-26-11_00, then _01, _02...
+    Format: year-day-month, then the count of the day.
+    The day's row is locked while we read and add 1, so two checkouts at the
+    same moment can never get the same number.
+    """
+    today = timezone.localdate()
+    with transaction.atomic():
+        DailyOrderCounter.objects.get_or_create(day=today)
+        counter = DailyOrderCounter.objects.select_for_update().get(day=today)
+        number = counter.last
+        counter.last += 1
+        counter.save(update_fields=['last'])
+    return f"{today:%Y}-{today:%d}-{today:%m}_{number:02d}"
 
 
 class Order(models.Model):
@@ -24,6 +52,10 @@ class Order(models.Model):
         DELIVERED = 'delivered', _('Delivered')
         CANCELLED = 'cancelled', _('Cancelled')
 
+    # Shown to the customer, e.g. 2026-26-11_00 (set automatically in save())
+    order_number = models.CharField(
+        _('order number'), max_length=20, unique=True, editable=False, blank=True, default='',
+    )
     user = models.ForeignKey(
         settings.AUTH_USER_MODEL, on_delete=models.PROTECT,  # never lose order history
         related_name='orders', verbose_name=_('customer'),
@@ -57,10 +89,15 @@ class Order(models.Model):
     def __str__(self):
         return self.number
 
+    def save(self, *args, **kwargs):
+        if not self.order_number:
+            self.order_number = next_order_number()
+        super().save(*args, **kwargs)
+
     @property
     def number(self):
-        """A friendly order number: AW-000042."""
-        return f'AW-{self.pk:06d}' if self.pk else 'AW-new'
+        """The number the customer sees, e.g. 2026-26-11_00."""
+        return self.order_number or 'new'
 
     def get_absolute_url(self):
         return reverse('orders:detail', args=[self.pk])

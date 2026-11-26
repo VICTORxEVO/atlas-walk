@@ -1,0 +1,126 @@
+{% extends "admin/base_site.html" %}
+{% load store_tags %}
+
+{% block extrastyle %}
+  {{ block.super }}
+  <style>
+    .dash { display: grid; gap: 20px; max-width: 1100px; }
+    .dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 14px; }
+    .dash-card {
+      background: #fff; border: 1px solid #E2DDD2; border-radius: 14px; padding: 18px 20px;
+      display: grid; gap: 4px; box-shadow: 0 1px 2px rgb(0 0 0 / .04);
+    }
+    .dash-card span { font-size: 12px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: #6B6B63; }
+    .dash-card strong { font-size: 28px; line-height: 1.1; color: #1F1F1C; }
+    .dash-card em { font-style: normal; font-size: 13px; color: #6B6B63; }
+    .dash-card--accent { background: #556B2F; border-color: #556B2F; }
+    .dash-card--accent span, .dash-card--accent em, .dash-card--accent strong { color: #fff; }
+    .dash-panel { background: #fff; border: 1px solid #E2DDD2; border-radius: 14px; padding: 20px; }
+    .dash-panel h2 { font-size: 16px; margin: 0 0 16px; color: #1F1F1C; }
+    .dash-grid { display: grid; grid-template-columns: minmax(0, 2fr) minmax(0, 1fr); gap: 20px; }
+    @media (max-width: 800px) { .dash-grid { grid-template-columns: minmax(0, 1fr); } }
+    .dash-bars { display: flex; align-items: flex-end; gap: 4px; height: 160px; }
+    .dash-bar { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; gap: 6px; min-width: 0; }
+    .dash-bar span { width: 100%; min-height: 3px; border-radius: 4px 4px 0 0; background: #556B2F; opacity: .85; transition: opacity .2s; }
+    .dash-bar span:hover { opacity: 1; }
+    .dash-bar small { font-size: 11px; color: #6B6B63; height: 14px; }
+    .dash-table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    .dash-table th { text-align: start; font-size: 12px; text-transform: uppercase; letter-spacing: .05em; color: #6B6B63; padding: 8px 0; border-bottom: 1px solid #E2DDD2; }
+    .dash-table td { padding: 10px 0; border-bottom: 1px solid #F0ECE3; }
+    .dash-table td:not(:first-child), .dash-table th:not(:first-child) { text-align: end; }
+    .dash-status { list-style: none; margin: 0; padding: 0; display: grid; gap: 4px; }
+    .dash-status li { display: flex; justify-content: space-between; padding: 10px 0; border-bottom: 1px solid #F0ECE3; font-size: 14px; }
+    .dash-status strong { font-weight: 700; }
+    .dash-muted { color: #6B6B63; font-size: 14px; margin: 0; }
+  </style>
+{% endblock %}
+
+{% block breadcrumbs %}
+<div class="breadcrumbs">
+  <a href="{% url 'admin:index' %}">Home</a> › <a href="{% url 'admin:orders_order_changelist' %}">Orders</a> › Dashboard
+</div>
+{% endblock %}
+
+{% block content %}
+<div class="dash">
+
+  {# ---------- Headline numbers ---------- #}
+  <div class="dash-cards">
+    <div class="dash-card dash-card--accent">
+      <span>All-time orders</span>
+      <strong>{{ all_time.orders }}</strong>
+      <em>{{ all_time.revenue|money }}</em>
+    </div>
+    <div class="dash-card">
+      <span>This month</span>
+      <strong>{{ this_month.orders }}</strong>
+      <em>{{ this_month.revenue|money }}</em>
+    </div>
+    <div class="dash-card">
+      <span>Today</span>
+      <strong>{{ today.orders }}</strong>
+      <em>{{ today.revenue|money }}</em>
+    </div>
+    <div class="dash-card">
+      <span>Awaiting payment</span>
+      <strong>{{ awaiting_payment }}</strong>
+      <em>not paid yet</em>
+    </div>
+    <div class="dash-card">
+      <span>Cancelled</span>
+      <strong>{{ cancelled }}</strong>
+      <em>never paid</em>
+    </div>
+  </div>
+
+  {# ---------- Daily chart: last 30 days ---------- #}
+  <section class="dash-panel" aria-labelledby="daily-title">
+    <h2 id="daily-title">Orders per day, last 30 days</h2>
+    <div class="dash-bars">
+      {% for day in days %}
+        <div class="dash-bar" title="{{ day.date|date:'j M Y' }}: {{ day.orders }} order{{ day.orders|pluralize }}, {{ day.revenue|money }}">
+          <span style="height: {{ day.percent }}%"></span>
+          <small>{% if forloop.counter0|divisibleby:5 %}{{ day.date|date:"j M" }}{% endif %}</small>
+        </div>
+      {% endfor %}
+    </div>
+  </section>
+
+  <div class="dash-grid">
+    {# ---------- Monthly table ---------- #}
+    <section class="dash-panel" aria-labelledby="monthly-title">
+      <h2 id="monthly-title">Monthly</h2>
+      {% if monthly %}
+        <table class="dash-table">
+          <thead><tr><th>Month</th><th>Orders</th><th>Revenue</th></tr></thead>
+          <tbody>
+            {% for row in monthly %}
+              <tr>
+                <td>{{ row.month|date:"F Y" }}</td>
+                <td>{{ row.orders }}</td>
+                <td>{{ row.revenue|money }}</td>
+              </tr>
+            {% endfor %}
+          </tbody>
+        </table>
+      {% else %}
+        <p class="dash-muted">No paid orders yet.</p>
+      {% endif %}
+    </section>
+
+    {# ---------- Status breakdown ---------- #}
+    <section class="dash-panel" aria-labelledby="status-title">
+      <h2 id="status-title">By status</h2>
+      {% if statuses %}
+        <ul class="dash-status">
+          {% for s in statuses %}
+            <li><span>{{ s.label }}</span><strong>{{ s.count }}</strong></li>
+          {% endfor %}
+        </ul>
+      {% else %}
+        <p class="dash-muted">No orders yet.</p>
+      {% endif %}
+    </section>
+  </div>
+</div>
+{% endblock %}

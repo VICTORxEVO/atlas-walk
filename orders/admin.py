@@ -1,6 +1,9 @@
 from django.contrib import admin
+from django.template.response import TemplateResponse
+from django.urls import path
 from django.utils.translation import gettext_lazy as _
 
+from .dashboard import build_dashboard
 from .models import Order, OrderItem
 
 
@@ -17,26 +20,38 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['number', 'user', 'full_name', 'city', 'total', 'status', 'created_at']
+    list_display = ['order_number', 'user', 'full_name', 'city', 'total', 'status', 'created_at']
     list_filter = ['status', 'created_at', 'city']
     # The shop owner changes the status from the list: paid -> shipped -> delivered
     list_editable = ['status']
-    search_fields = ['id', 'full_name', 'user__email', 'phone', 'city']
+    search_fields = ['order_number', 'full_name', 'user__email', 'phone', 'city']
     list_select_related = ['user']
     date_hierarchy = 'created_at'
     inlines = [OrderItemInline]
-    readonly_fields = ['user', 'subtotal', 'shipping', 'total', 'stripe_session_id',
+    readonly_fields = ['order_number', 'user', 'subtotal', 'shipping', 'total', 'stripe_session_id',
                        'stripe_payment_intent', 'created_at', 'paid_at']
     fieldsets = [
-        (None, {'fields': ['user', 'status']}),
+        (None, {'fields': ['order_number', 'user', 'status']}),
         (_('Delivery'), {'fields': ['full_name', 'phone', 'address', 'city', 'postal_code']}),
         (_('Payment'), {'fields': ['subtotal', 'shipping', 'total', 'paid_at',
                                    'stripe_session_id', 'stripe_payment_intent', 'created_at']}),
     ]
 
-    @admin.display(description=_('order'), ordering='id')
-    def number(self, obj):
-        return obj.number
-
     def has_add_permission(self, request):
         return False  # orders are only created by the checkout
+
+    # ---------- Dashboard page at /admin/orders/order/dashboard/ ----------
+    def get_urls(self):
+        custom = [
+            path('dashboard/', self.admin_site.admin_view(self.dashboard_view), name='orders_dashboard'),
+        ]
+        return custom + super().get_urls()
+
+    def dashboard_view(self, request):
+        context = {
+            **self.admin_site.each_context(request),
+            'title': _('Orders dashboard'),
+            'opts': self.model._meta,
+            **build_dashboard(),
+        }
+        return TemplateResponse(request, 'admin/orders/dashboard.html', context)
