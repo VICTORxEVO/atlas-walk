@@ -17,3 +17,8 @@ media/
 .idea/
 Thumbs.db
 .DS_Store
+
+# Claude Code (local AI assistant files)
+.claude/
+CLAUDE.md
+CLAUDE.local.md
