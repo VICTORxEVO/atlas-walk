@@ -12,6 +12,7 @@ How a payment works (Stripe Checkout):
   5. (Optional) Stripe also calls our webhook in the background, in case the
      customer closes the tab before coming back.
 """
+import logging
 import secrets
 from datetime import timedelta
 from decimal import Decimal
@@ -30,6 +31,8 @@ from django.utils.translation import gettext as _
 from catalog.models import ProductVariant
 
 from .models import Order
+
+logger = logging.getLogger(__name__)
 
 
 class PaymentsNotConfigured(Exception):
@@ -110,13 +113,22 @@ def retrieve_session(session_id):
 
 
 def expire_session(session_id):
-    """Close a Stripe payment page, so a cancelled order can't be paid later."""
+    """
+    Close a Stripe payment page, so a cancelled order can't be paid later.
+    Returns False if Stripe says the session was already paid.
+    """
     if not session_id.startswith('cs_'):
-        return  # local test page: nothing to close on Stripe's side
+        return True  # local test page: nothing to close on Stripe's side
     try:
         stripe.checkout.Session.expire(session_id, api_key=settings.STRIPE_SECRET_KEY)
+        return True
     except stripe.StripeError:
-        pass  # already expired or completed: nothing to do
+        # May already be expired OR already paid: check before cancelling the order
+        try:
+            session = retrieve_session(session_id)
+        except stripe.StripeError:
+            return True
+        return getattr(session, 'payment_status', None) != 'paid'
 
 
 @transaction.atomic  # all of this succeeds together, or nothing is saved
@@ -126,13 +138,26 @@ def mark_order_paid(order_id, payment_intent=''):
 
     Safe to call twice (the success page AND the webhook may both call it):
     select_for_update() locks the order row, and a paid order is skipped.
+    Also recovers an order that was marked cancelled right as payment succeeded.
     """
     order = Order.objects.select_for_update().get(pk=order_id)
-    if order.status != Order.Status.PENDING:
+    if order.is_paid:
         return order
 
-    for item in order.items.all():
+    items = list(order.items.all())
+    variant_ids = [item.variant_id for item in items if item.variant_id]
+    variants = {
+        v.pk: v
+        for v in ProductVariant.objects.select_for_update().filter(pk__in=variant_ids)
+    }
+    for item in items:
         if item.variant_id:
+            variant = variants.get(item.variant_id)
+            if variant and variant.stock < item.quantity:
+                logger.error(
+                    'Oversold variant %s on order %s (stock=%s, bought=%s)',
+                    item.variant_id, order.pk, variant.stock, item.quantity,
+                )
             # F('stock') = "the value in the database right now", so two
             # orders at the same moment can't both read the old stock.
             # Greatest(..., 0): the stock never goes below zero.

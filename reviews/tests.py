@@ -63,6 +63,15 @@ class ReviewTests(TestCase):
         self.assertContains(response, 'This field is required', status_code=400)
         self.assertFalse(Review.objects.exists())
 
+        # Switching language from the review-error page goes to the product page, not 405
+        switch = self.client.post(reverse('set_language'), {
+            'language': 'fr',
+            'next': response.context['lang_switch_next'],
+        })
+        self.assertEqual(switch.status_code, 302)
+        self.assertTrue(switch.url.startswith('/fr/product/'))
+        self.assertEqual(self.client.get(switch.url).status_code, 200)
+
     def test_guest_is_sent_to_login_then_back_to_product(self):
         response = self.post_review()
         self.assertEqual(response.status_code, 302)

@@ -76,7 +76,7 @@
         {# Language switcher: Django's set_language view needs a POST form #}
         <form action="{% url 'set_language' %}" method="post" class="lang-switch">
           {% csrf_token %}
-          <input type="hidden" name="next" value="{{ request.get_full_path }}">
+          <input type="hidden" name="next" value="{{ lang_switch_next|default:request.get_full_path }}">
           {% get_available_languages as LANGUAGES %}
           {% for code, name in LANGUAGES %}
             <button type="submit" name="language" value="{{ code }}"

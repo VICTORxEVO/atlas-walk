@@ -231,5 +231,6 @@ def product_detail(request, slug, review_form=None):
         },
         'related_products': related,
         'current_category': product.category,
+        'lang_switch_next': product.get_absolute_url() + ('#reviews' if review_form is not None else ''),
         **review_context(request, product, review_form),
     })

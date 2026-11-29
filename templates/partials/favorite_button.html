@@ -9,7 +9,7 @@
 <form method="post" action="{% url 'favorites:toggle' product.id %}"
       class="fav-form{% if big %} fav-form--big{% endif %}" data-fav-form data-product="{{ product.id }}">
   {% csrf_token %}
-  <input type="hidden" name="next" value="{{ request.get_full_path }}">
+  <input type="hidden" name="next" value="{{ lang_switch_next|default:request.get_full_path }}">
   <button type="submit" class="fav-btn" data-fav-button
           aria-pressed="{% if product.id in favorite_ids %}true{% else %}false{% endif %}"
           aria-label="{% blocktranslate with name=product.name %}Save {{ name }} to favorites{% endblocktranslate %}"

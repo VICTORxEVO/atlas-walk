@@ -47,6 +47,16 @@ class ProductModelTests(CatalogTestData):
         twin = Product.objects.create(category=self.category, name='Trail Tee', price=1)
         self.assertEqual(twin.slug, 'trail-tee-2')
 
+    def test_category_non_latin_and_colliding_names_get_valid_unique_slugs(self):
+        ar_first = Category.objects.create(name='السترات')
+        ar_second = Category.objects.create(name='الأحذية')
+        self.assertEqual(ar_first.slug, 'category')
+        self.assertEqual(ar_second.slug, 'category-2')
+
+        c1 = Category.objects.create(name='Tops!')
+        c2 = Category.objects.create(name='Tops?')
+        self.assertEqual((c1.slug, c2.slug), ('tops', 'tops-2'))
+
     def test_stock_is_the_sum_of_variants(self):
         self.assertFalse(self.product.in_stock)
         ProductVariant.objects.create(product=self.product, size=self.size_m, color=self.olive, stock=3)

@@ -42,7 +42,7 @@
               {{ variant.color.name }} · {% translate "Size" %} {{ variant.size.name }}
             </p>
             <p class="cart-line-unit">{{ line.unit_price|money }}</p>
-            <p class="cart-line-note" data-line-note aria-live="polite"></p>
+            <p class="cart-line-note" data-line-note aria-live="polite">{% if variant.stock == 0 %}{% translate "Sorry, this size and color is sold out." %}{% elif line.quantity > variant.stock %}{% blocktranslate with n=variant.stock %}Only {{ n }} left in stock.{% endblocktranslate %}{% endif %}</p>
           </div>
 
           {# Quantity: a normal form (works without JS); JavaScript turns it into instant +/- #}
@@ -50,7 +50,8 @@
             {% csrf_token %}
             <button type="submit" name="step" value="-1" data-step="-1"
                     aria-label="{% translate 'Decrease quantity' %}">−</button>
-            <input type="number" name="quantity" value="{{ line.quantity }}" min="0" max="{{ line.max_quantity }}"
+            <input type="number" name="quantity" value="{{ line.quantity }}" min="0"
+                   max="{% if line.quantity > line.max_quantity %}{{ line.quantity }}{% else %}{{ line.max_quantity }}{% endif %}"
                    aria-label="{% translate 'Quantity' %}" data-qty-input>
             <button type="submit" name="step" value="1" data-step="1"
                     {% if line.quantity >= line.max_quantity %}disabled{% endif %}
@@ -75,7 +76,7 @@
       <h2 id="summary-title">{% translate "Order summary" %}</h2>
 
       {# Free delivery progress bar #}
-      <div class="free-ship" data-free-ship>
+      <div class="free-ship{% if not cart.free_shipping_remaining %} is-free{% endif %}" data-free-ship>
         <p data-free-ship-text>
           {% if cart.free_shipping_remaining %}
             {% blocktranslate with amount=cart.free_shipping_remaining|money %}Add <strong>{{ amount }}</strong> more for free delivery{% endblocktranslate %}

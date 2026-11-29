@@ -119,7 +119,9 @@ class Cart:
 
     def __len__(self):
         """Number of pieces in the cart (2 tees + 1 jacket = 3)."""
-        return sum(self.items.values())
+        if not self.items:
+            return 0
+        return sum(line['quantity'] for line in self.lines())
 
     @property
     def subtotal(self):

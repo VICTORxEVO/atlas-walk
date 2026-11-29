@@ -5,6 +5,7 @@ Each "action" view (add / update / remove) works in TWO ways:
   * Called by JavaScript (fetch)  -> answers with JSON, the page doesn't reload.
   * Called by a normal HTML form  -> redirects to a page (works without JS).
 """
+from django.conf import settings
 from django.contrib import messages
 from django.http import JsonResponse
 from django.shortcuts import get_object_or_404, redirect, render
@@ -87,11 +88,21 @@ def cart_add(request):
     cart = Cart(request)
     before = cart.items.get(str(variant.id), 0)
     after = cart.add(variant, data['quantity'])
+    max_per_order = settings.CART_MAX_QUANTITY
 
     if after == before:
-        message = _('You already have all our stock of this item in your cart.')
+        if before >= max_per_order and variant.stock >= max_per_order:
+            message = _('Maximum %(n)s of this item per order.') % {'n': max_per_order}
+        else:
+            message = _('You already have all our stock of this item in your cart.')
     elif after - before < data['quantity']:
-        message = _('Only %(n)s more could be added (limited stock).') % {'n': after - before}
+        if after == max_per_order and variant.stock >= max_per_order:
+            message = _('Only %(n)s more could be added (maximum %(max)s per order).') % {
+                'n': after - before,
+                'max': max_per_order,
+            }
+        else:
+            message = _('Only %(n)s more could be added (limited stock).') % {'n': after - before}
     else:
         message = _('Added to your cart.')
 
@@ -108,7 +119,12 @@ def cart_add(request):
             },
             'summary': summary_data(cart),
         })
-    messages.success(request, message)
+    if after == before:
+        messages.warning(request, message)
+    elif after - before < data['quantity']:
+        messages.warning(request, message)
+    else:
+        messages.success(request, message)
     return redirect('cart:detail')
 
 
@@ -122,18 +138,30 @@ def cart_update(request, variant_id):
     cart = Cart(request)
     wanted = form.new_quantity()
     kept = cart.set(variant, wanted)
+    max_per_order = settings.CART_MAX_QUANTITY
+    max_quantity = min(variant.stock, max_per_order)
     limited = kept < wanted
+
+    if not limited:
+        limit_message = ''
+    elif variant.stock == 0:
+        limit_message = _('Sorry, this size and color is sold out.')
+    elif kept == max_per_order and variant.stock >= max_per_order:
+        limit_message = _('Maximum %(n)s of this item per order.') % {'n': max_per_order}
+    else:
+        limit_message = _('Only %(n)s left in stock.') % {'n': variant.stock}
 
     if wants_json(request):
         return JsonResponse({
             'ok': True,
             'quantity': kept,
+            'max_quantity': max_quantity,
             'line_total': money(variant.product.price * kept),
-            'message': _('Only %(n)s left in stock.') % {'n': variant.stock} if limited else '',
+            'message': limit_message,
             'summary': summary_data(cart),
         })
     if limited:
-        messages.warning(request, _('Only %(n)s left in stock.') % {'n': variant.stock})
+        messages.warning(request, limit_message)
     return redirect('cart:detail')
 
 
@@ -154,6 +182,7 @@ def _error(request, message):
     # Go back to the page the visitor came from, but ONLY if it's on our own
     # site (never redirect to an address from outside: "open redirect" attack)
     back = request.META.get('HTTP_REFERER', '')
-    if url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()}):
+    if url_has_allowed_host_and_scheme(back, allowed_hosts={request.get_host()},
+                                       require_https=request.is_secure()):
         return redirect(back)
     return redirect('cart:detail')

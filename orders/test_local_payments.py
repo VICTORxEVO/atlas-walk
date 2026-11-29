@@ -45,11 +45,27 @@ class LocalPaymentTests(TestCase):
 
     def test_wrong_card_is_declined(self):
         order = self.start_order()
-        response = self.client.post(reverse('orders:local_pay', args=[order.pk]),
-                                    {**CARD, 'card_number': '4000 0000 0000 0002'})
-        self.assertContains(response, 'Card declined')
+        for bad in [
+            {**CARD, 'card_number': '4000 0000 0000 0002'},
+            {**CARD, 'expiry': '01/20'},
+            {**CARD, 'expiry': '13/34'},
+            {**CARD, 'expiry': 'not-a-date'},
+        ]:
+            response = self.client.post(reverse('orders:local_pay', args=[order.pk]), bad)
+            self.assertContains(response, 'Card declined')
+            order.refresh_from_db()
+            self.assertEqual(order.status, Order.Status.PENDING)
+
+    def test_local_pay_stops_if_stock_ran_out_meanwhile(self):
+        order = self.start_order()
+        self.variant.stock = 1  # order wants 2
+        self.variant.save()
+        response = self.client.post(reverse('orders:local_pay', args=[order.pk]), CARD)
+        self.assertRedirects(response, reverse('cart:detail'))
         order.refresh_from_db()
-        self.assertEqual(order.status, Order.Status.PENDING)
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 1)
 
     def test_test_card_pays_and_takes_stock(self):
         order = self.start_order()

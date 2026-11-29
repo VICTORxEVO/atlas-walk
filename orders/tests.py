@@ -101,10 +101,18 @@ class CheckoutTests(TestCase):
         self.add_to_cart(3)
         self.variant.stock = 1
         self.variant.save()
+        # Even opening the checkout page (GET) catches the stock change early
+        get_response = self.client.get(reverse('orders:checkout'))
+        self.assertRedirects(get_response, reverse('cart:detail'))
+        self.assertEqual(self.client.session['cart'], {str(self.variant.id): 1})
+
+        # And if stock drops again right before POST, POST also catches it
+        self.variant.stock = 0
+        self.variant.save()
         response, create = self.checkout()
         self.assertRedirects(response, reverse('cart:detail'))
         create.assert_not_called()
-        self.assertEqual(self.client.session['cart'], {str(self.variant.id): 1})
+        self.assertNotIn('cart', self.client.session)
 
     @override_settings(STRIPE_SECRET_KEY='')
     def test_without_stripe_key_checkout_is_disabled(self):
@@ -170,6 +178,29 @@ class CheckoutTests(TestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.CANCELLED)
         self.assertIn('cart', self.client.session)
+
+    def test_cancel_after_payment_redirects_to_success_and_recovers_order(self):
+        import stripe as stripe_sdk
+        self.add_to_cart(2)
+        self.checkout()
+        order = Order.objects.get()
+        paid_session = SimpleNamespace(payment_status='paid', payment_intent='pi_race')
+        with patch('orders.payments.stripe.checkout.Session.expire',
+                   side_effect=stripe_sdk.InvalidRequestError('Already complete', 'id')), \
+             patch('orders.payments.stripe.checkout.Session.retrieve', return_value=paid_session):
+            response = self.client.get(reverse('orders:cancel', args=[order.pk]))
+        self.assertRedirects(
+            response, f"{reverse('orders:success')}?session_id={order.stripe_session_id}",
+            fetch_redirect_response=False,
+        )
+        # Webhook arriving on an order that was marked cancelled still marks it paid once
+        order.status = Order.Status.CANCELLED
+        order.save(update_fields=['status'])
+        self.assertEqual(self.send_webhook(self.completed_event()).status_code, 200)
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 3)
 
     # ---------- webhook ----------
     def send_webhook(self, event, secret=WEBHOOK_SECRET):

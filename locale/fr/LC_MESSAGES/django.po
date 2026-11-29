@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atlas Walk VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-11-26 16:11+0000\n"
+"POT-Creation-Date: 2026-11-29 18:00+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -245,7 +245,7 @@ msgstr "Vos informations ont été enregistrées."
 msgid "Your cart"
 msgstr "Votre panier"
 
-#: cart/templates/cart/detail.html:11 cart/views.py:43 orders/templates/orders/list.html:21
+#: cart/templates/cart/detail.html:11 cart/views.py:44 orders/templates/orders/list.html:21
 #, python-format
 msgid "%(n)s item"
 msgid_plural "%(n)s items"
@@ -269,112 +269,122 @@ msgstr "Commencer vos achats"
 msgid "Size"
 msgstr "Taille"
 
-#: cart/templates/cart/detail.html:52 catalog/templates/catalog/product_detail.html:98
-msgid "Decrease quantity"
-msgstr "Diminuer la quantité"
-
-#: cart/templates/cart/detail.html:54 catalog/templates/catalog/product_detail.html:100
-msgid "Quantity"
-msgstr "Quantité"
-
-#: cart/templates/cart/detail.html:57 catalog/templates/catalog/product_detail.html:101
-msgid "Increase quantity"
-msgstr "Augmenter la quantité"
-
-#: cart/templates/cart/detail.html:64
-#, python-format
-msgid "Remove %(name)s"
-msgstr "Retirer %(name)s"
-
-#: cart/templates/cart/detail.html:75
-msgid "Order summary"
-msgstr "Récapitulatif"
-
-#: cart/templates/cart/detail.html:81
-#, python-format
-msgid "Add <strong>%(amount)s</strong> more for free delivery"
-msgstr "Encore <strong>%(amount)s</strong> pour la livraison gratuite"
-
-#: cart/templates/cart/detail.html:83 cart/views.py:39
-msgid "You get free delivery!"
-msgstr "La livraison est offerte !"
-
-#: cart/templates/cart/detail.html:92 orders/templates/orders/checkout.html:60
-#: orders/templates/orders/detail.html:42
-msgid "Subtotal"
-msgstr "Sous-total"
-
-#: cart/templates/cart/detail.html:93 orders/admin.py:35 orders/templates/orders/checkout.html:13
-#: orders/templates/orders/checkout.html:61 orders/templates/orders/detail.html:43
-msgid "Delivery"
-msgstr "Livraison"
-
-#: cart/templates/cart/detail.html:93 cart/views.py:46 orders/templates/orders/checkout.html:61
-#: orders/templates/orders/detail.html:43
-msgid "Free"
-msgstr "Gratuite"
-
-#: cart/templates/cart/detail.html:94 orders/templates/orders/checkout.html:62
-msgid "Total"
-msgstr "Total"
-
-#: cart/templates/cart/detail.html:99 orders/templates/orders/checkout.html:4
-#: orders/templates/orders/checkout.html:9
-msgid "Checkout"
-msgstr "Commander"
-
-#: cart/templates/cart/detail.html:99
-msgid "Sign in to check out"
-msgstr "Connectez-vous pour commander"
-
-#: cart/templates/cart/detail.html:103
-msgid "Secure payment with Stripe (test mode)"
-msgstr "Paiement sécurisé (mode test)"
-
-#: cart/templates/cart/detail.html:105 orders/templates/orders/success.html:23
-msgid "Continue shopping"
-msgstr "Continuer mes achats"
-
-#: cart/views.py:35
-#, python-brace-format
-msgid "Add <strong>{amount}</strong> more for free delivery"
-msgstr "Encore <strong>{amount}</strong> pour la livraison gratuite"
-
-#: cart/views.py:61 catalog/views.py:230
-msgid "Something went wrong. Please try again."
-msgstr "Un problème est survenu. Veuillez réessayer."
-
-#: cart/views.py:72
-msgid "Please choose a size and a color."
-msgstr "Choisissez une taille et une couleur."
-
-#: cart/views.py:85
+#: cart/templates/cart/detail.html:45 cart/views.py:86 cart/views.py:148
 msgid "Sorry, this size and color is sold out."
 msgstr "Désolé, cette taille dans cette couleur est épuisée."
 
-#: cart/views.py:92
-msgid "You already have all our stock of this item in your cart."
-msgstr "Vous avez déjà tout notre stock de cet article dans votre panier."
-
-#: cart/views.py:94
-#, python-format
-msgid "Only %(n)s more could be added (limited stock)."
-msgstr "Seulement %(n)s de plus ont pu être ajoutés (stock limité)."
-
-#: cart/views.py:96
-msgid "Added to your cart."
-msgstr "Ajouté à votre panier."
-
-#: cart/views.py:120
-msgid "Invalid quantity."
-msgstr "Quantité invalide."
-
-#: cart/views.py:132 cart/views.py:136
+#: cart/templates/cart/detail.html:45 cart/views.py:152
 #, python-format
 msgid "Only %(n)s left in stock."
 msgstr "Plus que %(n)s en stock."
 
-#: cart/views.py:146
+#: cart/templates/cart/detail.html:52 catalog/templates/catalog/product_detail.html:98
+msgid "Decrease quantity"
+msgstr "Diminuer la quantité"
+
+#: cart/templates/cart/detail.html:55 catalog/templates/catalog/product_detail.html:100
+msgid "Quantity"
+msgstr "Quantité"
+
+#: cart/templates/cart/detail.html:58 catalog/templates/catalog/product_detail.html:101
+msgid "Increase quantity"
+msgstr "Augmenter la quantité"
+
+#: cart/templates/cart/detail.html:65
+#, python-format
+msgid "Remove %(name)s"
+msgstr "Retirer %(name)s"
+
+#: cart/templates/cart/detail.html:76
+msgid "Order summary"
+msgstr "Récapitulatif"
+
+#: cart/templates/cart/detail.html:82
+#, python-format
+msgid "Add <strong>%(amount)s</strong> more for free delivery"
+msgstr "Encore <strong>%(amount)s</strong> pour la livraison gratuite"
+
+#: cart/templates/cart/detail.html:84 cart/views.py:40
+msgid "You get free delivery!"
+msgstr "La livraison est offerte !"
+
+#: cart/templates/cart/detail.html:93 orders/templates/orders/checkout.html:60
+#: orders/templates/orders/detail.html:42
+msgid "Subtotal"
+msgstr "Sous-total"
+
+#: cart/templates/cart/detail.html:94 orders/admin.py:35 orders/templates/orders/checkout.html:13
+#: orders/templates/orders/checkout.html:61 orders/templates/orders/detail.html:43
+msgid "Delivery"
+msgstr "Livraison"
+
+#: cart/templates/cart/detail.html:94 cart/views.py:47 orders/templates/orders/checkout.html:61
+#: orders/templates/orders/detail.html:43
+msgid "Free"
+msgstr "Gratuite"
+
+#: cart/templates/cart/detail.html:95 orders/templates/orders/checkout.html:62
+msgid "Total"
+msgstr "Total"
+
+#: cart/templates/cart/detail.html:100 orders/templates/orders/checkout.html:4
+#: orders/templates/orders/checkout.html:9
+msgid "Checkout"
+msgstr "Commander"
+
+#: cart/templates/cart/detail.html:100
+msgid "Sign in to check out"
+msgstr "Connectez-vous pour commander"
+
+#: cart/templates/cart/detail.html:104
+msgid "Secure payment with Stripe (test mode)"
+msgstr "Paiement sécurisé (mode test)"
+
+#: cart/templates/cart/detail.html:106 orders/templates/orders/success.html:23
+msgid "Continue shopping"
+msgstr "Continuer mes achats"
+
+#: cart/views.py:36
+#, python-brace-format
+msgid "Add <strong>{amount}</strong> more for free delivery"
+msgstr "Encore <strong>{amount}</strong> pour la livraison gratuite"
+
+#: cart/views.py:62 catalog/views.py:230
+msgid "Something went wrong. Please try again."
+msgstr "Un problème est survenu. Veuillez réessayer."
+
+#: cart/views.py:73
+msgid "Please choose a size and a color."
+msgstr "Choisissez une taille et une couleur."
+
+#: cart/views.py:95 cart/views.py:150
+#, python-format
+msgid "Maximum %(n)s of this item per order."
+msgstr "Maximum %(n)s exemplaires de cet article par commande."
+
+#: cart/views.py:97
+msgid "You already have all our stock of this item in your cart."
+msgstr "Vous avez déjà tout notre stock de cet article dans votre panier."
+
+#: cart/views.py:100
+#, python-format
+msgid "Only %(n)s more could be added (maximum %(max)s per order)."
+msgstr "Seulement %(n)s de plus ont pu être ajoutés (maximum %(max)s par commande)."
+
+#: cart/views.py:105
+#, python-format
+msgid "Only %(n)s more could be added (limited stock)."
+msgstr "Seulement %(n)s de plus ont pu être ajoutés (stock limité)."
+
+#: cart/views.py:107
+msgid "Added to your cart."
+msgstr "Ajouté à votre panier."
+
+#: cart/views.py:136
+msgid "Invalid quantity."
+msgstr "Quantité invalide."
+
+#: cart/views.py:174
 msgid "Item removed."
 msgstr "Article retiré."
 
@@ -382,11 +392,11 @@ msgstr "Article retiré."
 msgid "Store management"
 msgstr "Gestion de la boutique"
 
-#: catalog/admin.py:28 catalog/models.py:127
+#: catalog/admin.py:28 catalog/models.py:139
 msgid "products"
 msgstr "produits"
 
-#: catalog/admin.py:44 catalog/models.py:79 catalog/models.py:217 orders/models.py:128
+#: catalog/admin.py:44 catalog/models.py:91 catalog/models.py:219 orders/models.py:128
 msgid "color"
 msgstr "couleur"
 
@@ -398,7 +408,7 @@ msgstr "aperçu"
 msgid "Visibility"
 msgstr "Visibilité"
 
-#: catalog/admin.py:97 catalog/models.py:218
+#: catalog/admin.py:97 catalog/models.py:220
 msgid "stock"
 msgstr "stock"
 
@@ -451,108 +461,108 @@ msgstr "Max"
 msgid "Sort by"
 msgstr "Trier par"
 
-#: catalog/models.py:24 orders/models.py:81 reviews/models.py:25
+#: catalog/models.py:37 orders/models.py:81 reviews/models.py:25
 msgid "created at"
 msgstr "créé le"
 
-#: catalog/models.py:25 reviews/models.py:26
+#: catalog/models.py:38 reviews/models.py:26
 msgid "updated at"
 msgstr "modifié le"
 
-#: catalog/models.py:34 catalog/models.py:59 catalog/models.py:74 catalog/models.py:102
+#: catalog/models.py:47 catalog/models.py:71 catalog/models.py:86 catalog/models.py:114
 msgid "name"
 msgstr "nom"
 
-#: catalog/models.py:36 catalog/models.py:103
+#: catalog/models.py:49 catalog/models.py:115
 msgid "slug"
 msgstr "slug (adresse)"
 
-#: catalog/models.py:37 catalog/models.py:104
+#: catalog/models.py:50 catalog/models.py:116
 msgid "description"
 msgstr "description"
 
-#: catalog/models.py:38 catalog/models.py:60 catalog/models.py:195
+#: catalog/models.py:51 catalog/models.py:72 catalog/models.py:197
 msgid "display order"
 msgstr "ordre d’affichage"
 
-#: catalog/models.py:42 catalog/models.py:100
+#: catalog/models.py:55 catalog/models.py:112
 msgid "category"
 msgstr "catégorie"
 
-#: catalog/models.py:43
+#: catalog/models.py:56
 msgid "categories"
 msgstr "catégories"
 
-#: catalog/models.py:64 catalog/models.py:216 orders/models.py:127
+#: catalog/models.py:76 catalog/models.py:218 orders/models.py:127
 msgid "size"
 msgstr "taille"
 
-#: catalog/models.py:65
+#: catalog/models.py:77
 msgid "sizes"
 msgstr "tailles"
 
-#: catalog/models.py:75
+#: catalog/models.py:87
 msgid "hex code"
 msgstr "code hexadécimal"
 
-#: catalog/models.py:80
+#: catalog/models.py:92
 msgid "colors"
 msgstr "couleurs"
 
-#: catalog/models.py:107
+#: catalog/models.py:119
 msgid "price (MAD)"
 msgstr "prix (MAD)"
 
-#: catalog/models.py:111
+#: catalog/models.py:123
 msgid "visible in store"
 msgstr "visible en boutique"
 
-#: catalog/models.py:112
+#: catalog/models.py:124
 msgid "Uncheck to hide the product without deleting it."
 msgstr "Décochez pour masquer le produit sans le supprimer."
 
-#: catalog/models.py:114
+#: catalog/models.py:126
 msgid "featured on home page"
 msgstr "mis en avant sur l’accueil"
 
-#: catalog/models.py:119
+#: catalog/models.py:131
 msgid "average rating"
 msgstr "note moyenne"
 
-#: catalog/models.py:120
+#: catalog/models.py:132
 msgid "number of reviews"
 msgstr "nombre d’avis"
 
-#: catalog/models.py:126 catalog/models.py:187 catalog/models.py:214 favorites/models.py:19
+#: catalog/models.py:138 catalog/models.py:189 catalog/models.py:216 favorites/models.py:19
 #: orders/models.py:119 orders/models.py:126 reviews/models.py:14
 msgid "product"
 msgstr "produit"
 
-#: catalog/models.py:190
+#: catalog/models.py:192
 msgid "image"
 msgstr "image"
 
-#: catalog/models.py:192
+#: catalog/models.py:194
 msgid "description of the image"
 msgstr "description de l’image"
 
-#: catalog/models.py:193
+#: catalog/models.py:195
 msgid "Short text for screen readers and SEO."
 msgstr "Texte court pour les lecteurs d’écran et le référencement."
 
-#: catalog/models.py:199
+#: catalog/models.py:201
 msgid "product image"
 msgstr "image produit"
 
-#: catalog/models.py:200
+#: catalog/models.py:202
 msgid "product images"
 msgstr "images produit"
 
-#: catalog/models.py:222 orders/models.py:123
+#: catalog/models.py:224 orders/models.py:123
 msgid "variant"
 msgstr "variante"
 
-#: catalog/models.py:223
+#: catalog/models.py:225
 msgid "variants"
 msgstr "variantes"
 
@@ -968,7 +978,7 @@ msgstr "article commandé"
 msgid "order items"
 msgstr "articles commandés"
 
-#: orders/payments.py:89
+#: orders/payments.py:92
 msgid "Delivery in Morocco"
 msgstr "Livraison au Maroc"
 
@@ -1122,29 +1132,29 @@ msgstr "Cela prend généralement quelques secondes. Actualisez la page dans un 
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: orders/views.py:39
-msgid "Your cart is empty."
-msgstr "Votre panier est vide."
-
-#: orders/views.py:50
+#: orders/views.py:57
 msgid "Some items sold out while you were shopping. We updated your cart, please check it."
 msgstr ""
 "Certains articles ont été épuisés pendant vos achats. Nous avons mis à jour votre panier, "
 "vérifiez-le."
 
-#: orders/views.py:54
+#: orders/views.py:67
+msgid "Your cart is empty."
+msgstr "Votre panier est vide."
+
+#: orders/views.py:78
 msgid "Payments are not set up yet (missing Stripe test key)."
 msgstr "Les paiements ne sont pas encore configurés (clé de test Stripe manquante)."
 
-#: orders/views.py:77
+#: orders/views.py:113
 msgid "The payment page could not be opened. Please try again."
 msgstr "La page de paiement n’a pas pu s’ouvrir. Veuillez réessayer."
 
-#: orders/views.py:140
+#: orders/views.py:191
 msgid "Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC."
 msgstr "Carte refusée. Utilisez la carte test 4242 4242 4242 4242, une date future et un CVC à 3 chiffres."
 
-#: orders/views.py:154
+#: orders/views.py:211
 msgid "Payment cancelled. Your cart is still here."
 msgstr "Paiement annulé. Votre panier est toujours là."
 

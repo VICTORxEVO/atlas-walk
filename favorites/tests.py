@@ -76,3 +76,15 @@ class FavoriteTests(TestCase):
         Favorite.objects.create(user=other, product=self.product)
         self.client.force_login(self.user)
         self.assertContains(self.client.get(reverse('favorites:list')), 'No favorites yet')
+
+    def test_toggle_count_ignores_hidden_products(self):
+        hidden = Product.objects.create(
+            category=self.product.category, name='Hidden Tee', price=Decimal('90'), is_active=False,
+        )
+        Favorite.objects.create(user=self.user, product=hidden)
+        Favorite.objects.create(user=self.user, product=self.product)
+        self.client.force_login(self.user)
+
+        data = self.client.post(self.url, **JSON).json()
+        self.assertFalse(data['saved'])
+        self.assertEqual(data['count_text'], '0 saved products')

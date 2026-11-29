@@ -9,11 +9,13 @@ from django.db import transaction
 from django.http import Http404, HttpResponse, HttpResponseRedirect
 from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
+from django.utils import timezone
 from django.utils.translation import gettext as _
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
 from cart.cart import Cart
+from catalog.models import ProductVariant
 
 from . import payments
 from .forms import MOROCCAN_CITIES, CheckoutForm
@@ -31,6 +33,32 @@ def _initial_address(user):
     return {'full_name': user.get_full_name()}
 
 
+def _valid_expiry(value):
+    """True for MM/YY or MM/YYYY in the current month or later."""
+    match = re.fullmatch(r'\s*(0[1-9]|1[0-2])\s*/\s*(\d{2}|\d{4})\s*', value or '')
+    if not match:
+        return False
+    month, year = int(match.group(1)), int(match.group(2))
+    if year < 100:
+        year += 2000
+    today = timezone.localdate()
+    return (year, month) >= (today.year, today.month)
+
+
+def _sync_cart_to_stock(request, cart, lines):
+    """If any cart line exceeds current stock, adjust the cart and return True."""
+    short = [line for line in lines if line['quantity'] > line['variant'].stock]
+    if not short:
+        return False
+    for line in short:
+        cart.set(line['variant'], line['variant'].stock)  # lower to what's left (0 = remove)
+    messages.warning(
+        request,
+        _('Some items sold out while you were shopping. We updated your cart, please check it.'),
+    )
+    return True
+
+
 @login_required
 def checkout(request):
     cart = Cart(request)
@@ -39,22 +67,30 @@ def checkout(request):
         messages.info(request, _('Your cart is empty.'))
         return redirect('cart:detail')
 
+    # Check stock on both GET and POST so visitors don't fill out the form for sold-out items
+    if _sync_cart_to_stock(request, cart, lines):
+        return redirect('cart:detail')
+
     if request.method == 'POST':
         form = CheckoutForm(request.POST)
-
-        # Check the stock again: someone else may have bought the last piece
-        short = [line for line in lines if line['quantity'] > line['variant'].stock]
-        if short:
-            for line in short:
-                cart.set(line['variant'], line['variant'].stock)  # lower to what's left (0 = remove)
-            messages.warning(request, _('Some items sold out while you were shopping. We updated your cart, please check it.'))
-            return redirect('cart:detail')
 
         if not payments.payments_ready():
             messages.error(request, _('Payments are not set up yet (missing Stripe test key).'))
         elif form.is_valid():
-            # transaction.atomic: the order and ALL its items are saved together, or none
+            # transaction.atomic: lock variants, re-check stock, and save order + items together
             with transaction.atomic():
+                locked_variants = {
+                    v.pk: v
+                    for v in ProductVariant.objects.select_for_update().filter(
+                        pk__in=[line['variant'].pk for line in lines]
+                    )
+                }
+                for line in lines:
+                    fresh = locked_variants.get(line['variant'].pk)
+                    line['variant'].stock = fresh.stock if fresh else 0
+                if _sync_cart_to_stock(request, cart, lines):
+                    return redirect('cart:detail')
+
                 order = form.save(commit=False)
                 order.user = request.user
                 order.subtotal, order.shipping, order.total = cart.subtotal, cart.shipping, cart.total
@@ -134,8 +170,23 @@ def local_pay(request, pk):
     if request.method == 'POST':
         card = re.sub(r'\s', '', request.POST.get('card_number', ''))
         cvc = request.POST.get('cvc', '').strip()
-        if card == '4242424242424242' and re.fullmatch(r'\d{3}', cvc) and request.POST.get('expiry', '').strip():
-            payments.mark_order_paid(order.pk, 'local_test')
+        expiry = request.POST.get('expiry', '')
+        if card == '4242424242424242' and re.fullmatch(r'\d{3}', cvc) and _valid_expiry(expiry):
+            with transaction.atomic():
+                items = list(order.items.select_related('variant'))
+                locked = {
+                    v.pk: v
+                    for v in ProductVariant.objects.select_for_update().filter(
+                        pk__in=[i.variant_id for i in items if i.variant_id]
+                    )
+                }
+                if any(not i.variant_id or locked.get(i.variant_id, None) is None or locked[i.variant_id].stock < i.quantity for i in items):
+                    order.status = Order.Status.CANCELLED
+                    order.save(update_fields=['status'])
+                    cart = Cart(request)
+                    _sync_cart_to_stock(request, cart, cart.lines())
+                    return redirect('cart:detail')
+                payments.mark_order_paid(order.pk, 'local_test')
             return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
         messages.error(request, _('Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC.'))
     return render(request, 'orders/local_pay.html', {'order': order})
@@ -146,10 +197,16 @@ def checkout_cancel(request, pk):
     """The customer clicked "back" on Stripe's page: the cart is still here."""
     order = get_object_or_404(Order, pk=pk, user=request.user)
     if order.status == Order.Status.PENDING:
+        can_cancel = True
+        if order.stripe_session_id:
+            can_cancel = payments.expire_session(order.stripe_session_id)
+        if not can_cancel:
+            # Stripe already collected payment right before the user clicked back
+            return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
         order.status = Order.Status.CANCELLED
         order.save(update_fields=['status'])
-        if order.stripe_session_id:
-            payments.expire_session(order.stripe_session_id)
+    elif order.is_paid:
+        return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
     request.session.pop(CHECKOUT_SESSION_KEY, None)
     messages.info(request, _('Payment cancelled. Your cart is still here.'))
     return redirect('cart:detail')

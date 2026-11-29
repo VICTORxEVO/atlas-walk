@@ -112,6 +112,10 @@ T = {
     'Sorry, this size and color is sold out.': ('Désolé, cette taille dans cette couleur est épuisée.', 'عذرًا، هذا المقاس بهذا اللون نفد من المخزون.'),
     'You already have all our stock of this item in your cart.': ('Vous avez déjà tout notre stock de cet article dans votre panier.', 'لديك بالفعل كل المخزون المتوفر من هذا المنتج في سلتك.'),
     'Only %(n)s more could be added (limited stock).': ('Seulement %(n)s de plus ont pu être ajoutés (stock limité).', 'لم نتمكن من إضافة سوى %(n)s (المخزون محدود).'),
+    'Maximum %(n)s of this item per order.': ('Maximum %(n)s exemplaires de cet article par commande.', 'الحد الأقصى هو %(n)s من هذا المنتج في كل طلب.'),
+    'Only %(n)s more could be added (maximum %(max)s per order).': (
+        'Seulement %(n)s de plus ont pu être ajoutés (maximum %(max)s par commande).',
+        'لم نتمكن من إضافة سوى %(n)s (الحد الأقصى %(max)s في كل طلب).'),
     'Added to your cart.': ('Ajouté à votre panier.', 'تمت الإضافة إلى سلتك.'),
     'Invalid quantity.': ('Quantité invalide.', 'كمية غير صالحة.'),
     'Only %(n)s left in stock.': ('Plus que %(n)s en stock.', 'تبقى %(n)s فقط في المخزون.'),

@@ -46,7 +46,7 @@ def toggle(request, product_id):
     message = _('Saved to your favorites.') if created else _('Removed from your favorites.')
 
     if wants_json(request):
-        count = request.user.favorites.count()
+        count = request.user.favorites.filter(product__is_active=True).count()
         return JsonResponse({
             'ok': True, 'saved': created, 'message': message,
             # ngettext picks singular or plural ("1 saved product" / "3 saved products")

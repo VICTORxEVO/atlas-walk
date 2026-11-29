@@ -18,6 +18,19 @@ from django.utils.text import slugify
 from django.utils.translation import gettext_lazy as _
 
 
+def _unique_slug(instance, fallback):
+    """'trail-tee', and if taken: 'trail-tee-2', 'trail-tee-3'..."""
+    # Always from the English name (name_en, added by modeltranslation), so URLs stay readable
+    # and non-Latin names (e.g. "السترات") never produce an empty slug.
+    base = slugify(getattr(instance, 'name_en', None) or instance.name) or fallback
+    model = type(instance)
+    slug, n = base, 2
+    while model.objects.filter(slug=slug).exclude(pk=instance.pk).exists():
+        slug = f'{base}-{n}'
+        n += 1
+    return slug
+
+
 class TimeStampedModel(models.Model):
     """Adds 'created' and 'updated' dates to any model that inherits it."""
 
@@ -48,8 +61,7 @@ class Category(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            # Always from the English name: "سترات" would give an empty slug
-            self.slug = slugify(getattr(self, 'name_en', None) or self.name)
+            self.slug = _unique_slug(self, 'category')
         super().save(*args, **kwargs)
 
 
@@ -131,18 +143,8 @@ class Product(TimeStampedModel):
 
     def save(self, *args, **kwargs):
         if not self.slug:
-            self.slug = self._unique_slug()
+            self.slug = _unique_slug(self, 'product')
         super().save(*args, **kwargs)
-
-    def _unique_slug(self):
-        """'trail-tee', and if taken: 'trail-tee-2', 'trail-tee-3'..."""
-        # From the English name (name_en, added by modeltranslation), so URLs stay readable
-        base = slugify(getattr(self, 'name_en', None) or self.name) or 'product'
-        slug, n = base, 2
-        while Product.objects.filter(slug=slug).exclude(pk=self.pk).exists():
-            slug = f'{base}-{n}'
-            n += 1
-        return slug
 
     def get_absolute_url(self):
         # The product page URL; the page itself is built in step 3

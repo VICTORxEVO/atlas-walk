@@ -35,7 +35,9 @@ if (cartPage) {
     cartPage.querySelector('[data-summary="total"]').textContent = summary.total;
     // This text comes from our own server and is already HTML-escaped by Django
     cartPage.querySelector('[data-free-ship-text]').innerHTML = summary.free_shipping_text;
-    cartPage.querySelector('[data-free-ship-bar]').style.width = `${summary.free_shipping_progress}%`;
+    const bar = cartPage.querySelector('[data-free-ship-bar]');
+    bar.style.width = `${summary.free_shipping_progress}%`;
+    bar.parentElement?.setAttribute('aria-valuenow', summary.free_shipping_progress);
     cartPage.querySelector('[data-free-ship]').classList.toggle('is-free', summary.is_free_shipping);
   }
 
@@ -58,12 +60,14 @@ if (cartPage) {
         if (!data.ok) throw new Error(data.message);
         if (data.quantity === 0) {
           removeLine(line);
+          if (data.message) AtlasWalk.toast(data.message, { type: 'warning' });
         } else {
+          input.max = data.max_quantity;
           input.value = data.quantity;
-          plus.disabled = data.quantity >= Number(input.max);
+          plus.disabled = data.quantity >= data.max_quantity;
           line.querySelector('[data-line-total]').textContent = data.line_total;
+          line.querySelector('[data-line-note]').textContent = data.message;
         }
-        line.querySelector('[data-line-note]').textContent = data.message;
         showSummary(data.summary);
       } catch (error) {
         AtlasWalk.toast(texts.error, { type: 'error' });

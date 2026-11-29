@@ -1,6 +1,7 @@
 """Tests for user accounts (step 6)."""
 import re
 from decimal import Decimal
+from unittest.mock import patch
 
 from django.contrib.auth import get_user_model
 from django.core import mail
@@ -74,6 +75,25 @@ class AccountTests(TestCase):
         self.make_user()
         response = self.client.post(reverse('accounts:login'), {'username': 'sara@example.com', 'password': 'nope'})
         self.assertContains(response, 'Wrong email or password')
+
+    def test_login_hashes_once_for_unknown_or_wrong_password(self):
+        user = self.make_user()
+        demo = User.objects.create_user(username='demo@example.com', email='demo@example.com')
+        demo.set_unusable_password()
+        demo.save()
+
+        from django.contrib.auth.hashers import PBKDF2PasswordHasher
+        with patch.object(PBKDF2PasswordHasher, 'encode', wraps=PBKDF2PasswordHasher().encode) as encode_spy:
+            self.client.login(username='nobody@example.com', password='wrong')
+            self.assertEqual(encode_spy.call_count, 1)
+
+            encode_spy.reset_mock()
+            self.client.login(username=user.email, password='wrong')
+            self.assertEqual(encode_spy.call_count, 1)
+
+            encode_spy.reset_mock()
+            self.client.login(username=demo.email, password='wrong')
+            self.assertEqual(encode_spy.call_count, 1)
 
     def test_logout_needs_post(self):
         user = self.make_user()

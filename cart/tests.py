@@ -151,3 +151,35 @@ class CartTests(TestCase):
     def test_just_browsing_does_not_create_a_session(self):
         self.client.get(reverse('catalog:home'))
         self.assertNotIn('sessionid', self.client.cookies)
+
+    def test_per_order_limit_shows_order_cap_not_stock_limit(self):
+        abundant = ProductVariant.objects.create(
+            product=self.tee, size=Size.objects.create(name='XL', order=3),
+            color=self.olive, stock=50,
+        )
+        first = self.add(abundant, quantity=10).json()
+        self.assertTrue(first['ok'])
+
+        # Adding more at the 10-item cap explains the per-order limit, not stock
+        extra = self.add(abundant, quantity=1).json()
+        self.assertFalse(extra['ok'])
+        self.assertIn('Maximum 10', extra['message'])
+
+        # Clicking "+" on the cart page at 10 also reports the per-order cap (not "Only 50 left")
+        updated = self.update(abundant, 10, step=1).json()
+        self.assertEqual(updated['quantity'], 10)
+        self.assertEqual(updated['max_quantity'], 10)
+        self.assertIn('Maximum 10', updated['message'])
+        self.assertNotIn('50', updated['message'])
+
+    def test_header_badge_clears_when_product_is_hidden(self):
+        self.add(quantity=3)
+        self.tee.is_active = False
+        self.tee.save()
+        response = self.client.get(reverse('catalog:home'))
+        self.assertEqual(response.context['cart_count'], 0)
+
+    def test_free_shipping_bar_has_is_free_class_on_load(self):
+        self.add(quantity=3)  # 600 MAD >= 500 MAD threshold
+        response = self.client.get(reverse('cart:detail'))
+        self.assertContains(response, 'class="free-ship is-free"')
