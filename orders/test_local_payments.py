@@ -67,6 +67,26 @@ class LocalPaymentTests(TestCase):
         self.variant.refresh_from_db()
         self.assertEqual(self.variant.stock, 1)
 
+    def test_local_pay_stops_if_product_is_hidden_and_warns_user(self):
+        order = self.start_order()
+        self.product.is_active = False
+        self.product.save()
+        response = self.client.post(reverse('orders:local_pay', args=[order.pk]), CARD, follow=True)
+        self.assertRedirects(response, reverse('cart:detail'))
+        self.assertContains(response, 'Some items sold out')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+
+    def test_cancelled_local_order_redirects_to_cart_not_confirming_loop(self):
+        order = self.start_order()
+        self.client.get(reverse('orders:cancel', args=[order.pk]))
+        # Pressing Back to local_pay or opening success URL should go to cart, not hang on "confirming..."
+        self.assertRedirects(self.client.get(reverse('orders:local_pay', args=[order.pk])), reverse('cart:detail'))
+        self.assertRedirects(
+            self.client.get(reverse('orders:success'), {'session_id': order.stripe_session_id}),
+            reverse('cart:detail'),
+        )
+
     def test_test_card_pays_and_takes_stock(self):
         order = self.start_order()
         response = self.client.post(reverse('orders:local_pay', args=[order.pk]), CARD)

@@ -130,7 +130,7 @@ class Cart:
     @property
     def shipping(self):
         """Free delivery above the threshold, otherwise a flat price."""
-        if not self.items or self.subtotal >= settings.FREE_SHIPPING_THRESHOLD:
+        if not self.lines() or self.subtotal >= settings.FREE_SHIPPING_THRESHOLD:
             return Decimal('0')
         return settings.SHIPPING_COST
 

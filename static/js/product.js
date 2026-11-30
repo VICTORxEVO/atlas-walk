@@ -62,6 +62,8 @@ if (form) {
       stockNote.classList.remove('is-low');
       addButton.disabled = true;
       addButton.textContent = anyLeft ? texts.selectSize : texts.soldOut;
+      qtyInput.max = maxPerOrder;
+      clampQty();
       return;
     }
 
@@ -74,17 +76,23 @@ if (form) {
 
     // The quantity can't go above the stock of the chosen size/color
     qtyInput.max = Math.min(variant.stock, maxPerOrder);
-    if (Number(qtyInput.value) > Number(qtyInput.max)) qtyInput.value = qtyInput.max;
+    clampQty();
   }
 
   // ---------- 3. Quantity − / + ----------
   const qtyInput = form.querySelector('input[name="quantity"]');
   const maxPerOrder = Number(qtyInput.max);
 
+  function clampQty() {
+    const max = Math.max(1, Number(qtyInput.max) || maxPerOrder);
+    const val = Math.floor(Number(qtyInput.value) || 1);
+    qtyInput.value = Math.min(Math.max(val, 1), max);
+  }
+
   form.querySelectorAll('[data-product-qty] [data-step]').forEach((button) => {
     button.addEventListener('click', () => {
-      const next = Number(qtyInput.value) + Number(button.dataset.step);
-      qtyInput.value = Math.min(Math.max(next, 1), Number(qtyInput.max));
+      qtyInput.value = (Number(qtyInput.value) || 1) + Number(button.dataset.step);
+      clampQty();
     });
   });
 

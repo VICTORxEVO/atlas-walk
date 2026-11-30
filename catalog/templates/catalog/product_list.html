@@ -53,7 +53,7 @@
         </div>
 
         {# method="get": the filters go into the URL, so a filtered page can be shared or bookmarked #}
-        <form id="filter-form" method="get" action="" data-filter-form>
+        <form id="filter-form" method="get" action="" data-filter-form novalidate>
           {% if search_query %}<input type="hidden" name="q" value="{{ search_query }}">{% endif %}
 
           <fieldset class="filter-block">

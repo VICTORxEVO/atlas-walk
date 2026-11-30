@@ -49,8 +49,10 @@ if (priceFilter) {
 
   // Color the bar between the two handles
   function paintFill() {
-    fill.style.setProperty('--from', `${(minSlider.value / ceiling) * 100}%`);
-    fill.style.setProperty('--to', `${(maxSlider.value / ceiling) * 100}%`);
+    const low = Math.min(Number(minSlider.value), Number(maxSlider.value));
+    const high = Math.max(Number(minSlider.value), Number(maxSlider.value));
+    fill.style.setProperty('--from', `${(low / ceiling) * 100}%`);
+    fill.style.setProperty('--to', `${(high / ceiling) * 100}%`);
   }
 
   // Slider moved -> update the box (empty box = "no limit")
@@ -69,10 +71,12 @@ if (priceFilter) {
 
   // Box typed in -> round to 10 MAD, keep inside 0..ceiling, move the slider
   function onBoxChange(box, slider, emptyValue) {
-    if (box.value === '') {
+    const parsed = Number(box.value);
+    if (box.value === '' || !Number.isFinite(parsed)) {
+      box.value = '';
       slider.value = emptyValue;
     } else {
-      const value = Math.min(Math.max(roundToStep(Number(box.value)), 0), ceiling);
+      const value = Math.min(Math.max(roundToStep(parsed), 0), ceiling);
       box.value = value;
       slider.value = value;
     }

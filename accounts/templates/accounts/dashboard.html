@@ -58,8 +58,14 @@
         {% if favorite_products %}
           <div class="fav-thumbs">
             {% for product in favorite_products %}
-              <a href="{{ product.get_absolute_url }}" title="{{ product.name }}">
-                {% with image=product.main_image %}{% if image %}<img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">{% endif %}{% endwith %}
+              <a href="{{ product.get_absolute_url }}" title="{{ product.name }}" aria-label="{{ product.name }}">
+                {% with image=product.main_image %}
+                  {% if image %}
+                    <img src="{{ image.image.url }}" alt="{{ product.name }}" loading="lazy">
+                  {% else %}
+                    <div class="img-placeholder">{% include "partials/logo_mark.html" %}</div>
+                  {% endif %}
+                {% endwith %}
               </a>
             {% endfor %}
           </div>

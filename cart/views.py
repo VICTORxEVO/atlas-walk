@@ -136,6 +136,21 @@ def cart_update(request, variant_id):
         return _error(request, _('Invalid quantity.'))
 
     cart = Cart(request)
+    if not variant.product.is_active:
+        cart.remove(variant.id)
+        message = _('Sorry, this size and color is sold out.')
+        if wants_json(request):
+            return JsonResponse({
+                'ok': True,
+                'quantity': 0,
+                'max_quantity': 0,
+                'line_total': money(0),
+                'message': message,
+                'summary': summary_data(cart),
+            })
+        messages.warning(request, message)
+        return redirect('cart:detail')
+
     wanted = form.new_quantity()
     kept = cart.set(variant, wanted)
     max_per_order = settings.CART_MAX_QUANTITY

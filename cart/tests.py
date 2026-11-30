@@ -131,6 +131,9 @@ class CartTests(TestCase):
         response = self.client.get(reverse('cart:detail'))
         self.assertContains(response, 'Trail Tee')
         self.assertContains(response, '400.00 MAD')
+        # Default implicit submit button (step=0) must appear before the "−" button
+        html = response.content.decode()
+        self.assertLess(html.index('value="0"'), html.index('value="-1"'))
 
     def test_empty_cart_page(self):
         response = self.client.get(reverse('cart:detail'))
@@ -183,3 +186,22 @@ class CartTests(TestCase):
         self.add(quantity=3)  # 600 MAD >= 500 MAD threshold
         response = self.client.get(reverse('cart:detail'))
         self.assertContains(response, 'class="free-ship is-free"')
+
+    def test_update_hidden_product_removes_it_cleanly(self):
+        self.add(quantity=2)
+        self.tee.is_active = False
+        self.tee.save()
+        data = self.update(self.tee_m, 3).json()
+        self.assertEqual(data['quantity'], 0)
+        self.assertEqual(data['max_quantity'], 0)
+        self.assertTrue(data['summary']['is_empty'])
+        self.assertEqual(self.cart_items(), {})
+
+    def test_shipping_is_zero_if_only_item_was_hidden_before_lines_read(self):
+        from types import SimpleNamespace
+        from .cart import Cart
+        self.add(quantity=1)
+        self.tee.is_active = False
+        self.tee.save()
+        cart = Cart(SimpleNamespace(session=self.client.session))
+        self.assertEqual(cart.shipping, Decimal('0'))

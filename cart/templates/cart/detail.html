@@ -48,6 +48,8 @@
           {# Quantity: a normal form (works without JS); JavaScript turns it into instant +/- #}
           <form method="post" action="{% url 'cart:update' variant.id %}" class="qty-stepper" data-qty-form>
             {% csrf_token %}
+            {# First submit button handles Enter in the number box (step=0) instead of clicking "−" #}
+            <button type="submit" name="step" value="0" class="visually-hidden qty-default-submit" tabindex="-1" aria-hidden="true"></button>
             <button type="submit" name="step" value="-1" data-step="-1"
                     aria-label="{% translate 'Decrease quantity' %}">−</button>
             <input type="number" name="quantity" value="{{ line.quantity }}" min="0"

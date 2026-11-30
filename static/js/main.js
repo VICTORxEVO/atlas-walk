@@ -212,12 +212,14 @@ const nav = document.getElementById('main-nav');
 const searchInput = document.getElementById('site-search');
 
 document.addEventListener('keydown', (event) => {
-  const typing = ['INPUT', 'TEXTAREA', 'SELECT'].includes(document.activeElement.tagName);
-  if (event.key === '/' && !typing && searchInput) {
+  const active = document.activeElement;
+  const typing = active && (['INPUT', 'TEXTAREA', 'SELECT'].includes(active.tagName) || active.isContentEditable);
+  const modifier = event.ctrlKey || event.metaKey || event.altKey;
+  if (event.key === '/' && !typing && !modifier && searchInput) {
     event.preventDefault(); // don't type the "/" itself
     searchInput.focus();
   }
-  if (event.key === 'Escape' && document.activeElement === searchInput) {
+  if (event.key === 'Escape' && active === searchInput) {
     searchInput.blur();
   }
 });

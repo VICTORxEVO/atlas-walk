@@ -42,5 +42,6 @@ class Review(models.Model):
     def author_name(self):
         """Public name: "Sara A." (first name + initial), never the email."""
         first = self.user.first_name or self.user.username.split('@')[0]
-        initial = f' {self.user.last_name[0]}.' if self.user.last_name else ''
+        last = self.user.last_name.strip()
+        initial = f' {last[0]}.' if last else ''
         return first + initial

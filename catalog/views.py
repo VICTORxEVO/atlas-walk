@@ -116,8 +116,8 @@ def price_slider_context(data):
         'price_step': PRICE_STEP,
         'price_ceiling': ceiling,
         # Where the two slider handles start
-        'price_low': int(low) if low is not None else 0,
-        'price_high': min(int(high), ceiling) if high is not None else ceiling,
+        'price_low': min(max(int(low), 0), ceiling) if low is not None else 0,
+        'price_high': min(max(int(high), 0), ceiling) if high is not None else ceiling,
     }
 
 

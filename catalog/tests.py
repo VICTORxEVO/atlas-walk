@@ -214,6 +214,10 @@ class SearchAndFilterTests(CatalogTestData):
         self.assertEqual(response.context['price_low'], 250)
         self.assertEqual(response.context['price_high'], 550)  # no max -> handle at the end
         self.assertContains(response, 'step="10"')
+        self.assertContains(response, 'data-filter-form novalidate')
+
+        over = self.client.get(reverse('catalog:product_list'), {'min_price': 9999})
+        self.assertEqual(over.context['price_low'], 550)
 
     def test_filters_combine_with_category_page(self):
         url = reverse('catalog:product_list_by_category', args=['jackets'])

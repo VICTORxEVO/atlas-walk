@@ -36,10 +36,16 @@ def submit_review(request, slug):
     existing = Review.objects.filter(product=product, user=request.user).first()
     form = ReviewForm(request.POST, instance=existing)
     if form.is_valid():
-        review = form.save(commit=False)  # commit=False: fill in the missing fields first
-        review.product = product
-        review.user = request.user
-        review.save()
+        # update_or_create avoids a 500 IntegrityError if the user double-clicks Submit
+        Review.objects.update_or_create(
+            product=product,
+            user=request.user,
+            defaults={
+                'rating': form.cleaned_data['rating'],
+                'title': form.cleaned_data['title'],
+                'body': form.cleaned_data['body'],
+            },
+        )
         messages.success(request, _('Your review was updated.') if existing else _('Thank you for your review!'))
         return redirect(_product_reviews_url(product))
 

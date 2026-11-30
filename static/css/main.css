@@ -777,6 +777,7 @@ html:not(.js) .theme-toggle { display: none; }  /* needs JavaScript */
 }
 .qty-stepper button:hover:not(:disabled) { background: var(--surface-2); }
 .qty-stepper button:disabled { color: var(--disabled); cursor: not-allowed; }
+.qty-stepper .qty-default-submit { width: 1px; height: 1px; padding: 0; border: 0; pointer-events: none; }
 .qty-stepper input {
   width: 34px; border: 0; outline: 0; background: none; text-align: center;
   font: inherit; font-weight: 600; color: var(--text); -moz-appearance: textfield;

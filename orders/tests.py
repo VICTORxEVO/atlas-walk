@@ -202,6 +202,25 @@ class CheckoutTests(TestCase):
         self.variant.refresh_from_db()
         self.assertEqual(self.variant.stock, 3)
 
+    def test_success_handles_cancelled_stripe_order_cleanly(self):
+        self.add_to_cart(1)
+        self.checkout()
+        order = Order.objects.get()
+        order.status = Order.Status.CANCELLED
+        order.save(update_fields=['status'])
+
+        unpaid = SimpleNamespace(payment_status='unpaid', payment_intent='')
+        with patch('orders.payments.stripe.checkout.Session.retrieve', return_value=unpaid):
+            response = self.client.get(reverse('orders:success'), {'session_id': 'cs_test_123'})
+        self.assertRedirects(response, reverse('cart:detail'))
+
+        paid = SimpleNamespace(payment_status='paid', payment_intent='pi_late')
+        with patch('orders.payments.stripe.checkout.Session.retrieve', return_value=paid):
+            response = self.client.get(reverse('orders:success'), {'session_id': 'cs_test_123'})
+        self.assertContains(response, 'Thank you for your order')
+        order.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+
     # ---------- webhook ----------
     def send_webhook(self, event, secret=WEBHOOK_SECRET):
         """Sign the event like Stripe does: HMAC-SHA256 of "timestamp.body"."""

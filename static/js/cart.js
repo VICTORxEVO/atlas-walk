@@ -52,40 +52,76 @@ if (cartPage) {
     const line = form.closest('[data-cart-line]');
     const input = form.querySelector('[data-qty-input]');
     const plus = form.querySelector('[data-step="1"]');
+    let target = Number(input.value) || 0;
+    let confirmed = target;
+    let busy = false;
 
-    async function update(quantity) {
+    async function flush() {
+      if (busy) return;
+      busy = true;
       line.classList.add('is-busy');
       try {
-        const data = await send(form, { quantity, step: 0 });
-        if (!data.ok) throw new Error(data.message);
-        if (data.quantity === 0) {
-          removeLine(line);
-          if (data.message) AtlasWalk.toast(data.message, { type: 'warning' });
-        } else {
+        while (target !== confirmed) {
+          const nextQty = target;
+          const data = await send(form, { quantity: nextQty, step: 0 });
+          if (!data.ok) throw new Error(data.message);
+          confirmed = data.quantity;
+          if (data.quantity === 0) {
+            target = 0;
+            removeLine(line);
+            if (data.message) AtlasWalk.toast(data.message, { type: 'warning' });
+            showSummary(data.summary);
+            return;
+          }
           input.max = data.max_quantity;
-          input.value = data.quantity;
-          plus.disabled = data.quantity >= data.max_quantity;
+          if (target === nextQty) {
+            target = data.quantity;
+            input.value = data.quantity;
+          }
+          plus.disabled = target >= data.max_quantity;
           line.querySelector('[data-line-total]').textContent = data.line_total;
           line.querySelector('[data-line-note]').textContent = data.message;
+          showSummary(data.summary);
         }
-        showSummary(data.summary);
       } catch (error) {
+        target = confirmed;
+        input.value = confirmed;
+        plus.disabled = confirmed >= Number(input.max);
         AtlasWalk.toast(texts.error, { type: 'error' });
+      } finally {
+        busy = false;
+        line.classList.remove('is-busy');
       }
-      line.classList.remove('is-busy');
     }
 
-    // The buttons are normal submit buttons: we catch the click instead
+    function update(quantity) {
+      const clamped = Math.max(0, Number(quantity) || 0);
+      if (clamped === target && (busy || clamped === confirmed)) return;
+      target = clamped;
+      input.value = clamped;
+      plus.disabled = clamped >= Number(input.max);
+      flush();
+    }
+
+    // The buttons are normal submit buttons without JS; turn them into plain
+    // buttons under JS so pressing Enter in the box can never trigger "−" or "+".
     form.querySelectorAll('[data-step]').forEach((button) => {
+      button.type = 'button';
       button.addEventListener('click', (event) => {
         event.preventDefault();
-        update(Number(input.value) + Number(button.dataset.step));
+        update(target + Number(button.dataset.step));
       });
     });
-    input.addEventListener('change', () => update(Math.max(0, Number(input.value) || 0)));
+    input.addEventListener('keydown', (event) => {
+      if (event.key === 'Enter') {
+        event.preventDefault();
+        update(input.value);
+      }
+    });
+    input.addEventListener('change', () => update(input.value));
     form.addEventListener('submit', (event) => {
       event.preventDefault(); // pressing Enter in the box
-      update(Math.max(0, Number(input.value) || 0));
+      update(input.value);
     });
   });
 
@@ -94,11 +130,15 @@ if (cartPage) {
     form.addEventListener('submit', async (event) => {
       event.preventDefault();
       const line = form.closest('[data-cart-line]');
+      const button = form.querySelector('button[type="submit"]');
+      if (button.disabled) return;
+      button.disabled = true;
       try {
         const data = await send(form);
         removeLine(line);
         showSummary(data.summary);
       } catch (error) {
+        button.disabled = false;
         AtlasWalk.toast(texts.error, { type: 'error' });
       }
     });

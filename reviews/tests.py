@@ -99,6 +99,12 @@ class ReviewTests(TestCase):
         self.assertNotContains(response, 'sara@example.com')  # never show emails
         self.assertContains(response, 'Sign in to write a review')
 
+    def test_author_name_ignores_whitespace_last_name(self):
+        self.user.last_name = '   '
+        self.user.save()
+        review = Review.objects.create(product=self.product, user=self.user, rating=5, body='Great')
+        self.assertEqual(review.author_name, 'Sara')
+
     def test_own_review_form_is_prefilled(self):
         Review.objects.create(product=self.product, user=self.user, rating=3, body='My words')
         self.client.force_login(self.user)

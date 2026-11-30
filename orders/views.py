@@ -138,7 +138,7 @@ def checkout_success(request):
     # user=request.user: you can only ever see YOUR order
     order = get_object_or_404(Order, stripe_session_id=session_id, user=request.user)
 
-    if order.status == Order.Status.PENDING and session_id.startswith('cs_'):
+    if not order.is_paid and session_id.startswith('cs_'):
         # Never trust the URL alone: ask Stripe if it's really paid
         try:
             session = payments.retrieve_session(session_id)
@@ -146,6 +146,10 @@ def checkout_success(request):
             session = None
         if session is not None and session.payment_status == 'paid':
             order = payments.mark_order_paid(order.pk, session.payment_intent)
+
+    if order.status == Order.Status.CANCELLED:
+        messages.info(request, _('Payment cancelled. Your cart is still here.'))
+        return redirect('cart:detail')
 
     # Empty the cart once, for the order this browser was paying
     if order.is_paid and request.session.get(CHECKOUT_SESSION_KEY) == order.pk:
@@ -164,8 +168,11 @@ def local_pay(request, pk):
     if payments.provider() != 'local':
         raise Http404
     order = get_object_or_404(Order, pk=pk, user=request.user)
-    if order.status != Order.Status.PENDING:
+    if order.is_paid:
         return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
+    if order.status != Order.Status.PENDING:
+        messages.info(request, _('Payment cancelled. Your cart is still here.'))
+        return redirect('cart:detail')
 
     if request.method == 'POST':
         card = re.sub(r'\s', '', request.POST.get('card_number', ''))
@@ -177,14 +184,25 @@ def local_pay(request, pk):
                 locked = {
                     v.pk: v
                     for v in ProductVariant.objects.select_for_update().filter(
-                        pk__in=[i.variant_id for i in items if i.variant_id]
+                        pk__in=[i.variant_id for i in items if i.variant_id],
+                        product__is_active=True,
                     )
                 }
-                if any(not i.variant_id or locked.get(i.variant_id, None) is None or locked[i.variant_id].stock < i.quantity for i in items):
+                unavailable = any(
+                    not i.variant_id
+                    or locked.get(i.variant_id) is None
+                    or locked[i.variant_id].stock < i.quantity
+                    for i in items
+                )
+                if unavailable:
                     order.status = Order.Status.CANCELLED
                     order.save(update_fields=['status'])
                     cart = Cart(request)
-                    _sync_cart_to_stock(request, cart, cart.lines())
+                    if not _sync_cart_to_stock(request, cart, cart.lines()):
+                        messages.warning(
+                            request,
+                            _('Some items sold out while you were shopping. We updated your cart, please check it.'),
+                        )
                     return redirect('cart:detail')
                 payments.mark_order_paid(order.pk, 'local_test')
             return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
