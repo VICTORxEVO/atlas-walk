@@ -275,3 +275,51 @@ class CheckoutTests(TestCase):
     def test_to_cents(self):
         self.assertEqual(to_cents(Decimal('249.00')), 24900)
         self.assertEqual(to_cents(Decimal('0.10')), 10)
+
+    def test_admin_status_change_updates_stock_and_paid_at(self):
+        self.add_to_cart(2)
+        self.checkout()
+        order = Order.objects.get()
+        staff = User.objects.create_superuser('boss', 'boss@example.com', 'x-Pass-2026')
+        self.client.force_login(staff)
+
+        # Changing pending -> paid in admin deducts stock and sets paid_at
+        response = self.client.post(reverse('admin:orders_order_change', args=[order.pk]), {
+            'status': Order.Status.PAID,
+            'full_name': order.full_name,
+            'phone': order.phone,
+            'address': order.address,
+            'city': order.city,
+            'postal_code': order.postal_code,
+            'items-TOTAL_FORMS': '1',
+            'items-INITIAL_FORMS': '1',
+            'items-MIN_NUM_FORMS': '0',
+            'items-MAX_NUM_FORMS': '1000',
+            'items-0-id': str(order.items.get().pk),
+            'items-0-order': str(order.pk),
+        })
+        self.assertEqual(response.status_code, 302)
+        order.refresh_from_db()
+        self.variant.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.PAID)
+        self.assertIsNotNone(order.paid_at)
+        self.assertEqual(self.variant.stock, 3)
+
+        # Changing paid -> cancelled in admin restores stock
+        response = self.client.post(reverse('admin:orders_order_change', args=[order.pk]), {
+            'status': Order.Status.CANCELLED,
+            'full_name': order.full_name,
+            'phone': order.phone,
+            'address': order.address,
+            'city': order.city,
+            'postal_code': order.postal_code,
+            'items-TOTAL_FORMS': '1',
+            'items-INITIAL_FORMS': '1',
+            'items-MIN_NUM_FORMS': '0',
+            'items-MAX_NUM_FORMS': '1000',
+            'items-0-id': str(order.items.get().pk),
+            'items-0-order': str(order.pk),
+        })
+        self.assertEqual(response.status_code, 302)
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 5)

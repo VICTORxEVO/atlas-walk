@@ -192,6 +192,29 @@ document.addEventListener('submit', async (event) => {
   }
 });
 
+// Prevent accidental double-submits on forms marked with data-single-submit
+document.addEventListener('submit', (event) => {
+  const form = event.target;
+  if (!form.matches('[data-single-submit]')) return;
+  if (form.dataset.submitting === 'true') {
+    event.preventDefault();
+    return;
+  }
+  form.dataset.submitting = 'true';
+  form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+    btn.disabled = true;
+  });
+});
+
+window.addEventListener('pageshow', () => {
+  document.querySelectorAll('form[data-single-submit]').forEach((form) => {
+    delete form.dataset.submitting;
+    form.querySelectorAll('button[type="submit"], input[type="submit"]').forEach((btn) => {
+      btn.disabled = false;
+    });
+  });
+});
+
 // Ask "are you sure?" before forms marked with data-confirm (e.g. delete my review)
 document.addEventListener('submit', (event) => {
   const message = event.target.dataset?.confirm;

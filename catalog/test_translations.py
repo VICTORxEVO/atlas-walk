@@ -83,3 +83,11 @@ class ContentTranslationTests(TestCase):
     def test_product_page_in_arabic(self):
         response = self.client.get(f'/ar/product/{self.product.slug}/')
         self.assertContains(response, 'سترة أوريكا الواقية من الرياح')
+
+    def test_sort_by_name_uses_english_fallback_when_translation_missing(self):
+        # In French: "Coupe-vent Ourika" (C) vs untranslated "Beta Tee" (falls back to B)
+        Product.objects.create(name_en='Beta Tee', category=self.product.category, price=Decimal('100'))
+        Product.objects.create(name_en='Zulu Cap', category=self.product.category, price=Decimal('100'))
+        response = self.client.get('/fr/shop/', {'sort': 'name'})
+        names = [p.name for p in response.context['products']]
+        self.assertEqual(names, ['Beta Tee', 'Coupe-vent Ourika', 'Zulu Cap'])

@@ -6,7 +6,7 @@
 {% block auth_intro %}{% translate "Save favorites, follow your orders and check out faster." %}{% endblock %}
 
 {% block auth_body %}
-<form method="post" class="form-stack" novalidate>
+<form method="post" class="form-stack" data-single-submit novalidate>
   {% csrf_token %}
   {% for error in form.non_field_errors %}<p class="form-alert" role="alert">{{ error }}</p>{% endfor %}
   {% include "partials/field.html" with field=form.first_name %}

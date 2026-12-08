@@ -181,3 +181,20 @@ class AccountTests(TestCase):
         self.make_user()
         self.client.post(reverse('accounts:login'), {'username': 'sara@example.com', 'password': PASSWORD})
         self.assertEqual(self.client.session['cart'], {str(variant.id): 2})
+
+    def test_signup_integrity_error_returns_form_error_not_500(self):
+        from django.db import IntegrityError
+        with patch('accounts.forms.SignUpForm.save', side_effect=IntegrityError('duplicate')):
+            response = self.signup(email='race@example.com')
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'An account with this email already exists.')
+
+    def test_profile_integrity_error_returns_form_error_not_500(self):
+        from django.db import IntegrityError
+        self.client.force_login(self.make_user())
+        with patch('accounts.forms.ProfileForm.save', side_effect=IntegrityError('duplicate')):
+            response = self.client.post(reverse('accounts:dashboard'), {
+                'first_name': 'Sara', 'last_name': 'Amrani', 'email': 'taken@example.com',
+            })
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'An account with this email already exists.')

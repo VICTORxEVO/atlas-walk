@@ -131,25 +131,20 @@ def expire_session(session_id):
         return getattr(session, 'payment_status', None) != 'paid'
 
 
-@transaction.atomic  # all of this succeeds together, or nothing is saved
-def mark_order_paid(order_id, payment_intent=''):
-    """
-    Mark the order as paid and take the bought pieces out of the stock.
-
-    Safe to call twice (the success page AND the webhook may both call it):
-    select_for_update() locks the order row, and a paid order is skipped.
-    Also recovers an order that was marked cancelled right as payment succeeded.
-    """
-    order = Order.objects.select_for_update().get(pk=order_id)
-    if order.is_paid:
-        return order
-
-    items = list(order.items.all())
+def _lock_order_variants(items):
     variant_ids = [item.variant_id for item in items if item.variant_id]
-    variants = {
+    if not variant_ids:
+        return {}
+    return {
         v.pk: v
         for v in ProductVariant.objects.select_for_update().filter(pk__in=variant_ids)
     }
+
+
+def deduct_order_stock(order):
+    """Subtract bought quantities from variant stock (must be called inside transaction.atomic)."""
+    items = list(order.items.all())
+    variants = _lock_order_variants(items)
     for item in items:
         if item.variant_id:
             variant = variants.get(item.variant_id)
@@ -164,6 +159,33 @@ def mark_order_paid(order_id, payment_intent=''):
             ProductVariant.objects.filter(pk=item.variant_id).update(
                 stock=Greatest(F('stock') - item.quantity, 0),
             )
+
+
+def restock_order(order):
+    """Return bought quantities back to variant stock (must be called inside transaction.atomic)."""
+    items = list(order.items.all())
+    _lock_order_variants(items)
+    for item in items:
+        if item.variant_id:
+            ProductVariant.objects.filter(pk=item.variant_id).update(
+                stock=F('stock') + item.quantity,
+            )
+
+
+@transaction.atomic  # all of this succeeds together, or nothing is saved
+def mark_order_paid(order_id, payment_intent=''):
+    """
+    Mark the order as paid and take the bought pieces out of the stock.
+
+    Safe to call twice (the success page AND the webhook may both call it):
+    select_for_update() locks the order row, and a paid order is skipped.
+    Also recovers an order that was marked cancelled right as payment succeeded.
+    """
+    order = Order.objects.select_for_update().get(pk=order_id)
+    if order.is_paid:
+        return order
+
+    deduct_order_stock(order)
     order.status = Order.Status.PAID
     order.paid_at = timezone.now()
     order.stripe_payment_intent = payment_intent or ''

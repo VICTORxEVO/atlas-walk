@@ -1,10 +1,13 @@
 from django.contrib import admin
+from django.db import transaction
 from django.template.response import TemplateResponse
 from django.urls import path
+from django.utils import timezone
 from django.utils.translation import gettext_lazy as _
 
 from .dashboard import build_dashboard
 from .models import Order, OrderItem
+from .payments import deduct_order_stock, restock_order
 
 
 class OrderItemInline(admin.TabularInline):
@@ -39,6 +42,20 @@ class OrderAdmin(admin.ModelAdmin):
 
     def has_add_permission(self, request):
         return False  # orders are only created by the checkout
+
+    def save_model(self, request, obj, form, change):
+        if not change or 'status' not in form.changed_data:
+            return super().save_model(request, obj, form, change)
+
+        with transaction.atomic():
+            old = Order.objects.select_for_update().get(pk=obj.pk)
+            if not old.is_paid and obj.is_paid:
+                deduct_order_stock(obj)
+                if not obj.paid_at:
+                    obj.paid_at = timezone.now()
+            elif old.is_paid and not obj.is_paid:
+                restock_order(obj)
+            super().save_model(request, obj, form, change)
 
     # ---------- Dashboard page at /admin/orders/order/dashboard/ ----------
     def get_urls(self):

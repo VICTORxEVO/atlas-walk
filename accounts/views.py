@@ -8,6 +8,7 @@ write the two that don't exist: sign up and the account page.
 from django.contrib import messages
 from django.contrib.auth import get_user_model, login
 from django.contrib.auth.decorators import login_required
+from django.db import IntegrityError
 from django.shortcuts import redirect, render
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.utils.translation import gettext as _
@@ -30,11 +31,15 @@ def signup(request):
     if request.method == 'POST':
         form = SignUpForm(request.POST)
         if form.is_valid():
-            user = form.save()
-            # Log the new user in right away. The cart in the session is kept.
-            login(request, user, backend='accounts.backends.EmailOrUsernameBackend')
-            messages.success(request, _('Welcome to Atlas Walk, %(name)s!') % {'name': user.first_name})
-            return redirect(next_url or 'accounts:dashboard')
+            try:
+                user = form.save()
+            except IntegrityError:
+                form.add_error('email', _('An account with this email already exists.'))
+            else:
+                # Log the new user in right away. The cart in the session is kept.
+                login(request, user, backend='accounts.backends.EmailOrUsernameBackend')
+                messages.success(request, _('Welcome to Atlas Walk, %(name)s!') % {'name': user.first_name})
+                return redirect(next_url or 'accounts:dashboard')
     else:
         form = SignUpForm()
     return render(request, 'accounts/signup.html', {'form': form, 'next': next_url})
@@ -50,10 +55,14 @@ def dashboard(request):
         user = get_user_model().objects.get(pk=request.user.pk)
         form = ProfileForm(request.POST, instance=user)
         if form.is_valid():
-            form.save()
-            messages.success(request, _('Your details were saved.'))
-            # Redirect after POST: refreshing the page won't send the form again
-            return redirect('accounts:dashboard')
+            try:
+                form.save()
+            except IntegrityError:
+                form.add_error('email', _('An account with this email already exists.'))
+            else:
+                messages.success(request, _('Your details were saved.'))
+                # Redirect after POST: refreshing the page won't send the form again
+                return redirect('accounts:dashboard')
     else:
         form = ProfileForm(instance=request.user)
 

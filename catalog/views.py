@@ -7,8 +7,10 @@ from collections import Counter
 
 from django.conf import settings
 from django.core.paginator import Paginator
-from django.db.models import Count, Max, Prefetch, Q
+from django.db.models import CharField, Count, F, Max, Prefetch, Q, Value
+from django.db.models.functions import Coalesce, NullIf
 from django.shortcuts import get_object_or_404, render
+from django.utils.translation import get_language
 from django.utils.translation import gettext as _
 
 from orders.models import OrderItem
@@ -88,14 +90,27 @@ def apply_filters(products, data):
         products = products.filter(**variant_conditions).distinct()
 
     sort = data.get('sort') or 'newest'
-    order = {
-        'newest': ['-created_at'],
-        'price': ['price'],
-        '-price': ['-price'],
-        'name': ['name'],
-        # Best average first; with equal stars, the one with more reviews wins
-        'rating': ['-rating_average', '-rating_count'],
-    }[sort]
+    if sort == 'name':
+        lang = (get_language() or settings.LANGUAGE_CODE).split('-')[0]
+        if lang not in dict(settings.LANGUAGES):
+            lang = settings.MODELTRANSLATION_DEFAULT_LANGUAGE
+        default_lang = settings.MODELTRANSLATION_DEFAULT_LANGUAGE
+        products = products.annotate(
+            sort_name=Coalesce(
+                NullIf(F(f'name_{lang}'), Value(''), output_field=CharField()),
+                F(f'name_{default_lang}'),
+                output_field=CharField(),
+            ),
+        )
+        order = ['sort_name']
+    else:
+        order = {
+            'newest': ['-created_at'],
+            'price': ['price'],
+            '-price': ['-price'],
+            # Best average first; with equal stars, the one with more reviews wins
+            'rating': ['-rating_average', '-rating_count'],
+        }[sort]
     return products.order_by(*order, 'pk')
 
 
