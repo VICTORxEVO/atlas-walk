@@ -205,3 +205,20 @@ class CartTests(TestCase):
         self.tee.save()
         cart = Cart(SimpleNamespace(session=self.client.session))
         self.assertEqual(cart.shipping, Decimal('0'))
+
+    def test_typing_over_max_quantity_clamps_instead_of_generic_error(self):
+        abundant = ProductVariant.objects.create(
+            product=self.tee, size=Size.objects.create(name='XL', order=3),
+            color=self.olive, stock=50,
+        )
+        # On add: quantity > 10 explains the per-order limit, not "choose a size and a color"
+        over_add = self.add(abundant, quantity=15)
+        self.assertEqual(over_add.status_code, 400)
+        self.assertIn('Maximum 10', over_add.json()['message'])
+
+        # On cart update: typing 15 clamps to 10 with the per-order cap message
+        self.add(abundant, quantity=2)
+        over_update = self.update(abundant, 15).json()
+        self.assertTrue(over_update['ok'])
+        self.assertEqual(over_update['quantity'], 10)
+        self.assertIn('Maximum 10', over_update['message'])

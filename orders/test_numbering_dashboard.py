@@ -83,3 +83,16 @@ class DashboardTests(OrderBase):
     def test_customers_cannot_open_the_dashboard(self):
         self.client.force_login(self.user)
         self.assertEqual(self.client.get(reverse('admin:orders_dashboard')).status_code, 302)
+
+    def test_dashboard_attributes_revenue_to_paid_at_not_created_at(self):
+        from datetime import timedelta
+        order = Order.objects.create(
+            user=self.user, status='paid', full_name='Sara', phone='0612345678',
+            address='12 Rue Atlas', city='Rabat', subtotal=Decimal('250'),
+            shipping=Decimal('0'), total=Decimal('250'), paid_at=timezone.now(),
+        )
+        # Backdate created_at to 40 days ago (outside the 30-day window & previous month)
+        Order.objects.filter(pk=order.pk).update(created_at=timezone.now() - timedelta(days=40))
+        stats = build_dashboard()
+        self.assertEqual(stats['today'], {'orders': 2, 'revenue': Decimal('350')})
+        self.assertEqual(stats['days'][-1]['orders'], 2)

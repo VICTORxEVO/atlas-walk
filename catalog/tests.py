@@ -74,6 +74,13 @@ class ProductModelTests(CatalogTestData):
         names = list(Product.objects.active().values_list('name', flat=True))
         self.assertEqual(names, ['Trail Tee'])
 
+    def test_color_hex_code_rejects_invalid_css_values(self):
+        from django.core.exceptions import ValidationError
+        bad = Color(name='Bad', hex_code='red;x')
+        with self.assertRaises(ValidationError):
+            bad.full_clean()
+        Color(name='Good', hex_code='#1A2b3C').full_clean()
+
 
 class ProductPageTests(CatalogTestData):
     def test_product_page_shows_the_product(self):

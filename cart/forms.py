@@ -17,7 +17,7 @@ class UpdateCartForm(forms.Form):
     and optionally a step (-1 or +1) when the −/+ buttons are clicked.
     """
 
-    quantity = forms.IntegerField(min_value=0, max_value=settings.CART_MAX_QUANTITY)
+    quantity = forms.IntegerField(min_value=0)
     step = forms.TypedChoiceField(
         choices=[('-1', '-1'), ('0', '0'), ('1', '1')], coerce=int, required=False, empty_value=0,
     )

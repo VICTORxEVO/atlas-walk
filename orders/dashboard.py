@@ -7,7 +7,7 @@ for payment and cancelled ones are counted separately.
 from datetime import timedelta
 
 from django.db.models import Count, Sum
-from django.db.models.functions import TruncDate, TruncMonth
+from django.db.models.functions import Coalesce, TruncDate, TruncMonth
 from django.utils import timezone
 
 from .models import Order
@@ -22,13 +22,16 @@ def _totals(queryset):
 
 def build_dashboard(days=30, months=12):
     today = timezone.localdate()
-    real = Order.objects.filter(status__in=REAL_STATUSES)
+    # Attribute revenue to when the order was actually paid (falling back to created_at)
+    real = Order.objects.filter(status__in=REAL_STATUSES).annotate(
+        paid_date=Coalesce('paid_at', 'created_at'),
+    )
 
     # One query for the last N days, then fill the gaps with zeros for the chart
     start = today - timedelta(days=days - 1)
     daily_rows = (
-        real.filter(created_at__date__gte=start)
-        .annotate(day=TruncDate('created_at'))
+        real.filter(paid_date__date__gte=start)
+        .annotate(day=TruncDate('paid_date'))
         .values('day')
         .annotate(orders=Count('id'), revenue=Sum('total'))
     )
@@ -47,7 +50,7 @@ def build_dashboard(days=30, months=12):
         })
 
     monthly = (
-        real.annotate(month=TruncMonth('created_at'))
+        real.annotate(month=TruncMonth('paid_date'))
         .values('month')
         .annotate(orders=Count('id'), revenue=Sum('total'))
         .order_by('-month')[:months]
@@ -57,8 +60,8 @@ def build_dashboard(days=30, months=12):
 
     return {
         'all_time': _totals(real),
-        'this_month': _totals(real.filter(created_at__year=today.year, created_at__month=today.month)),
-        'today': _totals(real.filter(created_at__date=today)),
+        'this_month': _totals(real.filter(paid_date__year=today.year, paid_date__month=today.month)),
+        'today': _totals(real.filter(paid_date__date=today)),
         'awaiting_payment': Order.objects.filter(status=Order.Status.PENDING).count(),
         'cancelled': Order.objects.filter(status=Order.Status.CANCELLED).count(),
         'days': last_days,

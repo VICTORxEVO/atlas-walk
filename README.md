@@ -183,7 +183,7 @@ python manage.py translate_catalog
 
 ## Tests
 
-The test suite has 141 tests covering the catalog, cart, accounts, favorites, reviews, orders, payments and
+The test suite has 144 tests covering the catalog, cart, accounts, favorites, reviews, orders, payments and
 translations.
 
 ```powershell

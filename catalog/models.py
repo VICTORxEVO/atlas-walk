@@ -11,7 +11,7 @@ How the pieces connect:
     Product  1 ──< many ProductVariant (one per size + color, with its stock)
     Size / Color are small lists reused by all variants.
 """
-from django.core.validators import MinValueValidator
+from django.core.validators import MinValueValidator, RegexValidator
 from django.db import models
 from django.urls import reverse
 from django.utils.text import slugify
@@ -84,7 +84,12 @@ class Color(models.Model):
     """A color with its hex code, so we can show a small colored dot."""
 
     name = models.CharField(_('name'), max_length=40, unique=True)
-    hex_code = models.CharField(_('hex code'), max_length=7, help_text='e.g. #556B2F')
+    hex_code = models.CharField(
+        _('hex code'),
+        max_length=7,
+        help_text='e.g. #556B2F',
+        validators=[RegexValidator(r'^#[0-9A-Fa-f]{6}$', _('Enter a valid 6-digit hex color, e.g. #556B2F.'))],
+    )
 
     class Meta:
         ordering = ['name']

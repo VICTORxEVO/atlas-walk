@@ -70,6 +70,17 @@ def cart_detail(request):
 def cart_add(request):
     form = AddToCartForm(request.POST)
     if not form.is_valid():
+        if 'quantity' in form.errors and not ({'product', 'size', 'color'} & set(form.errors)):
+            try:
+                qty = int(request.POST.get('quantity', ''))
+            except (TypeError, ValueError):
+                qty = 0
+            if qty > settings.CART_MAX_QUANTITY:
+                return _error(
+                    request,
+                    _('Maximum %(n)s of this item per order.') % {'n': settings.CART_MAX_QUANTITY},
+                )
+            return _error(request, _('Invalid quantity.'))
         return _error(request, _('Please choose a size and a color.'))
 
     data = form.cleaned_data

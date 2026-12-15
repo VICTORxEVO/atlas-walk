@@ -141,6 +141,9 @@ T = {
     'size': ('taille', 'المقاس'),
     'sizes': ('tailles', 'المقاسات'),
     'hex code': ('code hexadécimal', 'رمز اللون'),
+    'Enter a valid 6-digit hex color, e.g. #556B2F.': (
+        'Saisissez un code couleur hexadécimal à 6 chiffres, par ex. #556B2F.',
+        'أدخل رمز لون سداسي عشري مكوّن من 6 أرقام، مثل ‎#556B2F.'),
     'colors': ('couleurs', 'الألوان'),
     'price (MAD)': ('prix (MAD)', 'السعر (درهم)'),
     'visible in store': ('visible en boutique', 'ظاهر في المتجر'),
