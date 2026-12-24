@@ -703,7 +703,7 @@ html:not(.js) .theme-toggle { display: none; }  /* needs JavaScript */
 .footer-title { font-size: 13px; text-transform: uppercase; letter-spacing: .1em; color: var(--footer-title); }
 .footer-links { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; font-size: 14px; }
 .footer-links a:hover { color: var(--footer-title); }
-.footer-note { font-size: 13px; color: var(--footer-note); padding-block: 16px 28px; margin: 0; border-top: 1px solid var(--footer-line); }
+.footer-note { font-size: 13px; color: var(--footer-note); padding-block: 16px 28px; margin-block: 0; border-top: 1px solid var(--footer-line); }
 @media (max-width: 700px) { .footer-inner { grid-template-columns: 1fr 1fr; } .footer-inner > :first-child { grid-column: 1 / -1; } }
 
 /* ==========================================================================
@@ -725,8 +725,8 @@ html:not(.js) .theme-toggle { display: none; }  /* needs JavaScript */
   background: var(--accent); color: var(--on-accent); font-size: 11px; font-weight: 700;
   display: grid; place-items: center; line-height: 1;
 }
-/* Small phones: shrink a few things so menu, logo, languages, theme and Cart fit on one line */
-@media (max-width: 420px) {
+/* Phones: shrink a few things so menu, logo, languages, theme and Cart fit on one line */
+@media (max-width: 500px) {
   .header-inner { column-gap: 4px; }
   .menu-toggle { width: 34px; height: 34px; margin-inline-start: -4px; }
   .logo { gap: 6px; }
@@ -742,6 +742,12 @@ html:not(.js) .theme-toggle { display: none; }  /* needs JavaScript */
     min-width: 16px; height: 16px; padding: 0 4px; font-size: 10px;
     border: 2px solid var(--inverse-bg);
   }
+}
+/* The narrowest phones (320px) need a little more room */
+@media (max-width: 340px) {
+  .header-inner { column-gap: 2px; }
+  .logo-text { font-size: 11px; letter-spacing: 0; }
+  .lang-switch button { padding-inline: 4px; }
 }
 
 /* Disable transitions for a single frame while toggling theme so colors flip together */
@@ -837,6 +843,11 @@ html.theme-switching *, html.theme-switching *::before, html.theme-switching *::
   .cart-line .qty-stepper { grid-area: qty; justify-self: start; }
   .cart-line-total { grid-area: total; min-width: 0; }
   .cart-line-remove { grid-area: remove; align-self: start; }
+}
+/* Very small phones: no room for quantity and total side by side */
+@media (max-width: 359px) {
+  .cart-line { grid-template-areas: "media info remove" "media qty qty" "media total total"; }
+  .cart-line-total { justify-self: start; }
 }
 
 /* Order summary card */
