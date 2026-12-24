@@ -1,13 +1,16 @@
 from django import forms
 from django.conf import settings
 
+MAX_ID = 2**63 - 1  # the largest number a database id column can store
+
 
 class AddToCartForm(forms.Form):
     """What the product page sends: which product, size, color and how many."""
 
-    product = forms.IntegerField(min_value=1)
-    size = forms.IntegerField(min_value=1)
-    color = forms.IntegerField(min_value=1)
+    # max_value: the database can't hold bigger ids (it would crash with a 500)
+    product = forms.IntegerField(min_value=1, max_value=MAX_ID)
+    size = forms.IntegerField(min_value=1, max_value=MAX_ID)
+    color = forms.IntegerField(min_value=1, max_value=MAX_ID)
     quantity = forms.IntegerField(min_value=1, max_value=settings.CART_MAX_QUANTITY, initial=1)
 
 

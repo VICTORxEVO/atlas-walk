@@ -14,7 +14,7 @@ class OrderItemInline(admin.TabularInline):
     model = OrderItem
     extra = 0
     can_delete = False
-    fields = ['product_name', 'size', 'color', 'unit_price', 'quantity', 'line_total']
+    fields = ['product_name', 'size', 'color', 'unit_price', 'quantity', 'short_quantity', 'line_total']
     readonly_fields = fields  # what was bought can't be changed afterwards
 
     def has_add_permission(self, request, obj=None):
@@ -23,8 +23,8 @@ class OrderItemInline(admin.TabularInline):
 
 @admin.register(Order)
 class OrderAdmin(admin.ModelAdmin):
-    list_display = ['order_number', 'user', 'full_name', 'city', 'total', 'status', 'created_at']
-    list_filter = ['status', 'created_at', 'city']
+    list_display = ['order_number', 'user', 'full_name', 'city', 'total', 'status', 'oversold', 'created_at']
+    list_filter = ['status', 'oversold', 'created_at', 'city']
     # The shop owner changes the status from the list: paid -> shipped -> delivered
     list_editable = ['status']
     search_fields = ['order_number', 'full_name', 'user__email', 'phone', 'city']
@@ -32,9 +32,9 @@ class OrderAdmin(admin.ModelAdmin):
     date_hierarchy = 'created_at'
     inlines = [OrderItemInline]
     readonly_fields = ['order_number', 'user', 'subtotal', 'shipping', 'total', 'stripe_session_id',
-                       'stripe_payment_intent', 'created_at', 'paid_at']
+                       'stripe_payment_intent', 'created_at', 'paid_at', 'oversold']
     fieldsets = [
-        (None, {'fields': ['order_number', 'user', 'status']}),
+        (None, {'fields': ['order_number', 'user', 'status', 'oversold']}),
         (_('Delivery'), {'fields': ['full_name', 'phone', 'address', 'city', 'postal_code']}),
         (_('Payment'), {'fields': ['subtotal', 'shipping', 'total', 'paid_at',
                                    'stripe_session_id', 'stripe_payment_intent', 'created_at']}),

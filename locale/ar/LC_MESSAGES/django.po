@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atlas Walk VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-15 13:11+0000\n"
+"POT-Creation-Date: 2026-12-24 11:57+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -399,7 +399,7 @@ msgstr "إدارة المتجر"
 msgid "products"
 msgstr "المنتجات"
 
-#: catalog/admin.py:44 catalog/models.py:96 catalog/models.py:224 orders/models.py:128
+#: catalog/admin.py:44 catalog/models.py:96 catalog/models.py:224 orders/models.py:130
 msgid "color"
 msgstr "اللون"
 
@@ -460,7 +460,7 @@ msgstr "الأدنى"
 msgid "Max"
 msgstr "الأقصى"
 
-#: catalog/forms.py:38 catalog/templates/catalog/product_list.html:132
+#: catalog/forms.py:38 catalog/templates/catalog/product_list.html:133
 msgid "Sort by"
 msgstr "ترتيب حسب"
 
@@ -496,7 +496,7 @@ msgstr "الفئة"
 msgid "categories"
 msgstr "الفئات"
 
-#: catalog/models.py:76 catalog/models.py:223 orders/models.py:127
+#: catalog/models.py:76 catalog/models.py:223 orders/models.py:129
 msgid "size"
 msgstr "المقاس"
 
@@ -541,7 +541,7 @@ msgid "number of reviews"
 msgstr "عدد التقييمات"
 
 #: catalog/models.py:143 catalog/models.py:194 catalog/models.py:221 favorites/models.py:19
-#: orders/models.py:119 orders/models.py:126 reviews/models.py:14
+#: orders/models.py:121 orders/models.py:128 reviews/models.py:14
 msgid "product"
 msgstr "المنتج"
 
@@ -565,7 +565,7 @@ msgstr "صورة المنتج"
 msgid "product images"
 msgstr "صور المنتج"
 
-#: catalog/models.py:229 orders/models.py:123
+#: catalog/models.py:229 orders/models.py:125
 msgid "variant"
 msgstr "النسخة"
 
@@ -754,23 +754,23 @@ msgstr "تطبيق"
 msgid "Clear all"
 msgstr "مسح الكل"
 
-#: catalog/templates/catalog/product_list.html:148
+#: catalog/templates/catalog/product_list.html:150
 msgid "No products match your search."
 msgstr "لا توجد منتجات تطابق بحثك."
 
-#: catalog/templates/catalog/product_list.html:149
+#: catalog/templates/catalog/product_list.html:151
 msgid "See all products"
 msgstr "عرض كل المنتجات"
 
-#: catalog/templates/catalog/product_list.html:155
+#: catalog/templates/catalog/product_list.html:157
 msgid "Pages"
 msgstr "الصفحات"
 
-#: catalog/templates/catalog/product_list.html:158
+#: catalog/templates/catalog/product_list.html:160
 msgid "Previous page"
 msgstr "الصفحة السابقة"
 
-#: catalog/templates/catalog/product_list.html:168
+#: catalog/templates/catalog/product_list.html:170
 msgid "Next page"
 msgstr "الصفحة التالية"
 
@@ -977,27 +977,35 @@ msgstr "المجموع"
 msgid "paid at"
 msgstr "تاريخ الدفع"
 
-#: orders/models.py:86 orders/models.py:115
+#: orders/models.py:84
+msgid "oversold"
+msgstr "بيعت دون مخزون كافٍ"
+
+#: orders/models.py:88 orders/models.py:117
 msgid "order"
 msgstr "الطلب"
 
-#: orders/models.py:87
+#: orders/models.py:89
 msgid "orders"
 msgstr "الطلبات"
 
-#: orders/models.py:129
+#: orders/models.py:131
 msgid "unit price"
 msgstr "سعر الوحدة"
 
-#: orders/models.py:130
+#: orders/models.py:132
 msgid "quantity"
 msgstr "الكمية"
 
-#: orders/models.py:133
+#: orders/models.py:134
+msgid "missing from stock"
+msgstr "غير متوفر في المخزون"
+
+#: orders/models.py:137
 msgid "order item"
 msgstr "منتج في الطلب"
 
-#: orders/models.py:134
+#: orders/models.py:138
 msgid "order items"
 msgstr "منتجات الطلب"
 
@@ -1009,7 +1017,7 @@ msgstr "التوصيل في المغرب"
 msgid "Progress"
 msgstr "المراحل"
 
-#: orders/templates/orders/checkout.html:12 templates/base.html:121
+#: orders/templates/orders/checkout.html:12 templates/base.html:120
 msgid "Cart"
 msgstr "السلة"
 

@@ -80,6 +80,8 @@ class Order(models.Model):
 
     created_at = models.DateTimeField(_('created at'), auto_now_add=True)
     paid_at = models.DateTimeField(_('paid at'), null=True, blank=True)
+    # Paid, but someone else bought the last pieces first: the owner must refund
+    oversold = models.BooleanField(_('oversold'), default=False)
 
     class Meta:
         ordering = ['-created_at']
@@ -128,6 +130,8 @@ class OrderItem(models.Model):
     color = models.CharField(_('color'), max_length=40)
     unit_price = models.DecimalField(_('unit price'), max_digits=8, decimal_places=2)
     quantity = models.PositiveIntegerField(_('quantity'))
+    # How many of them were NOT in stock when the order was paid
+    short_quantity = models.PositiveIntegerField(_('missing from stock'), default=0)
 
     class Meta:
         verbose_name = _('order item')

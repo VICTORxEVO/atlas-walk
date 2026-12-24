@@ -272,6 +272,8 @@ T = {
     'delivery': ('livraison', 'التوصيل'),
     'total': ('total', 'المجموع'),
     'paid at': ('payée le', 'تاريخ الدفع'),
+    'oversold': ('survendue', 'بيعت دون مخزون كافٍ'),
+    'missing from stock': ('manquant en stock', 'غير متوفر في المخزون'),
     'order': ('commande', 'الطلب'),
     'orders': ('commandes', 'الطلبات'),
     'unit price': ('prix unitaire', 'سعر الوحدة'),

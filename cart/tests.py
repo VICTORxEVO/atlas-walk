@@ -51,6 +51,13 @@ class CartTests(TestCase):
         self.assertEqual(data['item']['name'], 'Trail Tee')
         self.assertEqual(self.cart_items(), {str(self.tee_m.id): 2})
 
+    def test_huge_ids_are_refused_not_a_server_error(self):
+        for field in ['product', 'size', 'color']:
+            data = {'product': self.tee.id, 'size': self.size_m.id, 'color': self.olive.id,
+                    'quantity': 1, field: '9' * 30}
+            response = self.client.post(reverse('cart:add'), data, headers={'Accept': 'application/json'})
+            self.assertEqual(response.status_code, 400, field)
+
     def test_adding_twice_adds_up(self):
         self.add(quantity=2)
         self.add(quantity=1)

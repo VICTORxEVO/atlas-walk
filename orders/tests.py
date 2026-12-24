@@ -221,6 +221,50 @@ class CheckoutTests(TestCase):
         order.refresh_from_db()
         self.assertEqual(order.status, Order.Status.PAID)
 
+    def test_cancelled_paid_order_stays_cancelled(self):
+        self.pay()
+        order = Order.objects.get()
+        order.status = Order.Status.CANCELLED  # the owner cancelled / refunded it
+        order.save(update_fields=['status'])
+
+        paid = SimpleNamespace(payment_status='paid', payment_intent='pi_123')
+        with patch('orders.payments.stripe.checkout.Session.retrieve', return_value=paid):
+            response = self.client.get(reverse('orders:success'), {'session_id': 'cs_test_123'})
+        self.assertRedirects(response, reverse('cart:detail'))
+        self.send_webhook(self.completed_event())  # a late Stripe retry
+
+        order.refresh_from_db()
+        self.variant.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+        self.assertEqual(self.variant.stock, 3)  # not taken a second time
+
+    def test_oversold_order_is_flagged_and_cancelling_it_adds_no_phantom_stock(self):
+        self.add_to_cart(2)
+        self.checkout()
+        order = Order.objects.get()
+        self.variant.stock = 1  # someone else bought the rest while we were paying
+        self.variant.save()
+
+        order = mark_order_paid(order.pk)
+        self.assertTrue(order.oversold)
+        self.assertEqual(order.items.get().short_quantity, 1)
+
+        staff = User.objects.create_superuser('boss', 'boss@example.com', 'x-Pass-2026')
+        self.client.force_login(staff)
+        self.client.post(reverse('admin:orders_order_changelist'), {
+            'form-TOTAL_FORMS': '1', 'form-INITIAL_FORMS': '1', 'form-0-id': order.pk,
+            'form-0-status': Order.Status.CANCELLED, '_save': 'Save',
+        })
+        order.refresh_from_db()
+        self.variant.refresh_from_db()
+        self.assertEqual(order.status, Order.Status.CANCELLED)
+        self.assertFalse(order.oversold)
+        self.assertEqual(self.variant.stock, 1)  # only the piece that was really taken
+
+    def test_normal_order_is_not_flagged(self):
+        self.pay()
+        self.assertFalse(Order.objects.get().oversold)
+
     # ---------- webhook ----------
     def send_webhook(self, event, secret=WEBHOOK_SECRET):
         """Sign the event like Stripe does: HMAC-SHA256 of "timestamp.body"."""

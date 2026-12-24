@@ -142,13 +142,22 @@ def _lock_order_variants(items):
 
 
 def deduct_order_stock(order):
-    """Subtract bought quantities from variant stock (must be called inside transaction.atomic)."""
+    """
+    Subtract bought quantities from variant stock (must be called inside transaction.atomic).
+
+    If there isn't enough left, the missing pieces are noted on the item and
+    order.oversold is set. The caller saves the order.
+    """
     items = list(order.items.all())
     variants = _lock_order_variants(items)
+    order.oversold = False
     for item in items:
         if item.variant_id:
             variant = variants.get(item.variant_id)
-            if variant and variant.stock < item.quantity:
+            item.short_quantity = max(item.quantity - variant.stock, 0) if variant else 0
+            item.save(update_fields=['short_quantity'])
+            if item.short_quantity:
+                order.oversold = True
                 logger.error(
                     'Oversold variant %s on order %s (stock=%s, bought=%s)',
                     item.variant_id, order.pk, variant.stock, item.quantity,
@@ -165,11 +174,15 @@ def restock_order(order):
     """Return bought quantities back to variant stock (must be called inside transaction.atomic)."""
     items = list(order.items.all())
     _lock_order_variants(items)
+    order.oversold = False
     for item in items:
         if item.variant_id:
+            # Only give back what was really taken (not the missing pieces)
             ProductVariant.objects.filter(pk=item.variant_id).update(
-                stock=F('stock') + item.quantity,
+                stock=F('stock') + item.quantity - item.short_quantity,
             )
+            item.short_quantity = 0
+            item.save(update_fields=['short_quantity'])
 
 
 @transaction.atomic  # all of this succeeds together, or nothing is saved
@@ -180,14 +193,16 @@ def mark_order_paid(order_id, payment_intent=''):
     Safe to call twice (the success page AND the webhook may both call it):
     select_for_update() locks the order row, and a paid order is skipped.
     Also recovers an order that was marked cancelled right as payment succeeded.
+    An order with a paid_at date was already paid once: if the owner cancelled
+    it since, it stays cancelled (Stripe still says "paid", even after a refund).
     """
     order = Order.objects.select_for_update().get(pk=order_id)
-    if order.is_paid:
+    if order.is_paid or order.paid_at:
         return order
 
     deduct_order_stock(order)
     order.status = Order.Status.PAID
     order.paid_at = timezone.now()
     order.stripe_payment_intent = payment_intent or ''
-    order.save(update_fields=['status', 'paid_at', 'stripe_payment_intent'])
+    order.save(update_fields=['status', 'paid_at', 'stripe_payment_intent', 'oversold'])
     return order
