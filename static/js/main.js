@@ -16,11 +16,16 @@ window.AtlasWalk = {
   // Show a small pop-up message in the corner, which hides itself after 4 s.
   // We build it with createElement + textContent (never innerHTML with server
   // text), so no HTML can be injected into the page.
-  toast(message, { type = 'success', image, title, details, link } = {}) {
+  toast(message, { type = 'success', image, title, details, link, id } = {}) {
     const box = document.querySelector('[data-toasts]');
+    if (!box) return;
+    if (id) {
+      box.querySelectorAll(`[data-toast-id="${id}"]`).forEach((el) => el.remove());
+    }
     const toast = document.createElement('div');
     toast.className = `toast toast--${type}`;
     toast.setAttribute('role', 'status');
+    if (id) toast.dataset.toastId = id;
 
     if (image) {
       const img = document.createElement('img');
@@ -275,8 +280,11 @@ if (themeButton) {
 
   themeButton.addEventListener('click', () => {
     const next = THEMES[(THEMES.indexOf(root.dataset.theme) + 1) % THEMES.length];
+    root.classList.add('theme-switching');
     showTheme(next);
+    void root.offsetWidth;
+    requestAnimationFrame(() => root.classList.remove('theme-switching'));
     try { localStorage.setItem('aw-theme', next); } catch (e) { /* private mode: works until reload */ }
-    window.AtlasWalk.toast(themeButton.title);
+    window.AtlasWalk.toast(themeButton.title, { id: 'theme' });
   });
 }

@@ -4,7 +4,7 @@
   <a href="{{ product.get_absolute_url }}" class="product-card-media">
     {% with image=product.main_image %}
       {% if image %}
-        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="lazy">
+        <img src="{{ image.image.url }}" alt="{{ image.alt_text|default:product.name }}" loading="{% if forloop.counter and forloop.counter <= 4 %}eager{% else %}lazy{% endif %}">
       {% else %}
         <div class="img-placeholder">{% include "partials/logo_mark.html" %}</div>
       {% endif %}
