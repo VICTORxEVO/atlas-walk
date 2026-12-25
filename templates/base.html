@@ -156,9 +156,8 @@
       <div>
         <h2 class="footer-title">{% translate "Help" %}</h2>
         <ul class="footer-links">
-          <li>{% translate "Delivery across Morocco" %}</li>
-          <li>{% translate "30-day returns" %}</li>
-          <li>{% translate "Size guide" %}</li>
+          <li><a href="{% url 'catalog:home' %}#delivery">{% translate "Delivery across Morocco" %}</a></li>
+          <li><a href="{% url 'catalog:home' %}#returns">{% translate "30-day returns" %}</a></li>
         </ul>
       </div>
     </div>

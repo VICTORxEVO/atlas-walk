@@ -375,7 +375,6 @@ T = {
         'Conçu pour les sentiers de l’Atlas et les ruelles de la médina.',
         'صُنع لمسارات الأطلس وأزقة المدينة القديمة.'),
     'Help': ('Aide', 'المساعدة'),
-    'Size guide': ('Guide des tailles', 'دليل المقاسات'),
     'A portfolio project — no real orders.': ('Un projet de portfolio — aucune vraie commande.', 'مشروع للعرض — لا توجد طلبات حقيقية.'),
     'Photos:': ('Photos :', 'الصور:'),
     'Show password': ('Afficher le mot de passe', 'إظهار كلمة المرور'),

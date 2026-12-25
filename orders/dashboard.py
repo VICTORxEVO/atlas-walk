@@ -64,6 +64,10 @@ def build_dashboard(days=30, months=12):
         'today': _totals(real.filter(paid_date__date=today)),
         'awaiting_payment': Order.objects.filter(status=Order.Status.PENDING).count(),
         'cancelled': Order.objects.filter(status=Order.Status.CANCELLED).count(),
+        # Of those, how many had been paid first (cancelled or refunded by the owner)
+        'cancelled_paid': Order.objects.filter(
+            status=Order.Status.CANCELLED, paid_at__isnull=False,
+        ).count(),
         'days': last_days,
         'monthly': list(monthly),
         'statuses': [{'label': status_labels[s['status']], 'count': s['count']} for s in statuses],

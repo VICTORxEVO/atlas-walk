@@ -70,7 +70,7 @@
     <div class="dash-card">
       <span>Cancelled</span>
       <strong>{{ cancelled }}</strong>
-      <em>never paid</em>
+      <em>{% if cancelled_paid %}{{ cancelled_paid }} had been paid{% else %}never paid{% endif %}</em>
     </div>
   </div>
 
