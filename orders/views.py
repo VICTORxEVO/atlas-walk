@@ -11,6 +11,7 @@ from django.shortcuts import get_object_or_404, redirect, render
 from django.urls import reverse
 from django.utils import timezone
 from django.utils.translation import gettext as _
+from django.views.decorators.cache import never_cache
 from django.views.decorators.csrf import csrf_exempt
 from django.views.decorators.http import require_POST
 
@@ -60,6 +61,7 @@ def _sync_cart_to_stock(request, cart, lines):
 
 
 @login_required
+@never_cache  # "Back" must ask the server again, not show an old copy
 def checkout(request):
     cart = Cart(request)
     lines = cart.lines()
@@ -160,6 +162,7 @@ def checkout_success(request):
 
 
 @login_required
+@never_cache
 def local_pay(request, pk):
     """
     The local TEST payment page. It looks like a card form, but nothing is

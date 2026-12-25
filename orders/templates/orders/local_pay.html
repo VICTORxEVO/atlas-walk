@@ -4,7 +4,7 @@
 {% block title %}{% translate "Test payment" %}{% endblock %}
 
 {% block content %}
-<div class="container section" style="padding-top:0">
+<div class="container section" style="padding-top:0" data-reload-on-back>
   <header class="page-head">
     <h1>{% translate "Test payment" %}</h1>
     <p class="muted">{% blocktranslate with number=order.number %}Order {{ number }}{% endblocktranslate %}</p>

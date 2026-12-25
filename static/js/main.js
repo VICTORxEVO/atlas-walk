@@ -288,3 +288,9 @@ if (themeButton) {
     window.AtlasWalk.toast(themeButton.title, { id: 'theme' });
   });
 }
+
+// "Back" can show a frozen copy of a page. On checkout and payment pages that
+// copy is out of date (the cart may be paid already), so load it again.
+window.addEventListener('pageshow', (event) => {
+  if (event.persisted && document.querySelector('[data-reload-on-back]')) location.reload();
+});

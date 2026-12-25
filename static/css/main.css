@@ -428,6 +428,7 @@ html:not(.js) .theme-toggle { display: none; }  /* needs JavaScript */
 .category-tile span { font-size: 13px; color: var(--muted); }
 
 .values { display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 24px; border-top: 1px solid var(--border); padding-top: 32px; }
+.value { scroll-margin-top: 160px; }  /* footer links jump here: stay clear of the sticky header */
 .value h3 { font-size: 16px; margin-bottom: .3em; }
 .value p { color: var(--muted); font-size: 14px; margin: 0; }
 .value-icon { color: var(--accent); margin-bottom: 10px; }

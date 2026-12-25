@@ -1,6 +1,10 @@
 """Tests for order numbers (2026-26-11_00) and the admin dashboard."""
+from datetime import datetime
+from datetime import timezone as dt_timezone
 from decimal import Decimal
+from importlib import import_module
 
+from django.apps import apps
 from django.contrib.auth import get_user_model
 from django.test import TestCase
 from django.urls import reverse
@@ -68,6 +72,27 @@ class DashboardTests(OrderBase):
         self.assertEqual(len(stats['days']), 30)
         self.assertEqual(stats['days'][-1]['orders'], 1)  # today is the last bar
         self.assertEqual(stats['monthly'][0]['orders'], 1)
+
+    def test_cancelled_card_tells_paid_orders_apart(self):
+        self.client.force_login(self.staff)
+        url = reverse('admin:orders_dashboard')
+        self.assertContains(self.client.get(url), 'never paid')
+
+        Order.objects.filter(status='cancelled').update(paid_at=timezone.now())
+        self.assertEqual(build_dashboard()['cancelled_paid'], 1)
+        response = self.client.get(url)
+        self.assertContains(response, '1 had been paid')
+        self.assertNotContains(response, 'never paid')
+
+    def test_migration_numbers_old_orders(self):
+        migration = import_module('orders.migrations.0004_number_old_orders')
+        order = Order.objects.order_by('pk').first()
+        Order.objects.filter(pk=order.pk).update(
+            order_number='', created_at=datetime(2025, 3, 5, 12, tzinfo=dt_timezone.utc),
+        )
+        migration.number_old_orders(apps, None)
+        order.refresh_from_db()
+        self.assertEqual(order.order_number, '2025-05-03_00')
 
     def test_staff_can_open_the_dashboard(self):
         self.client.force_login(self.staff)
