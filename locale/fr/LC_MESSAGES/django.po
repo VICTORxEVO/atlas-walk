@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atlas Walk VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 17:13+0000\n"
+"POT-Creation-Date: 2026-12-26 17:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: fr\n"
@@ -1144,29 +1144,35 @@ msgstr "Cela prend généralement quelques secondes. Actualisez la page dans un 
 msgid "Refresh"
 msgstr "Actualiser"
 
-#: orders/views.py:58 orders/views.py:207
+#: orders/views.py:58 orders/views.py:235
 msgid "Some items sold out while you were shopping. We updated your cart, please check it."
 msgstr ""
 "Certains articles ont été épuisés pendant vos achats. Nous avons mis à jour votre panier, "
 "vérifiez-le."
 
-#: orders/views.py:69
+#: orders/views.py:87
 msgid "Your cart is empty."
 msgstr "Votre panier est vide."
 
-#: orders/views.py:80
+#: orders/views.py:104
 msgid "Payments are not set up yet (missing Stripe test key)."
 msgstr "Les paiements ne sont pas encore configurés (clé de test Stripe manquante)."
 
-#: orders/views.py:115
+#: orders/views.py:143
 msgid "The payment page could not be opened. Please try again."
 msgstr "La page de paiement n’a pas pu s’ouvrir. Veuillez réessayer."
 
-#: orders/views.py:153 orders/views.py:177 orders/views.py:232
+#: orders/views.py:181 orders/views.py:254
 msgid "Payment cancelled. Your cart is still here."
 msgstr "Paiement annulé. Votre panier est toujours là."
 
-#: orders/views.py:212
+#: orders/views.py:205
+msgid "This payment page is no longer open, so no payment was taken. Please check your cart."
+msgstr ""
+"Cette page de paiement n’est plus ouverte, aucun paiement n’a donc été effectué. Vérifiez votre "
+"panier."
+
+#: orders/views.py:240
 msgid "Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC."
 msgstr "Carte refusée. Utilisez la carte test 4242 4242 4242 4242, une date future et un CVC à 3 chiffres."
 

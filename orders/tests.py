@@ -291,6 +291,40 @@ class CheckoutTests(TestCase):
         self.assertEqual(self.send_webhook(self.completed_event(), secret='whsec_wrong').status_code, 400)
         self.assertEqual(Order.objects.get().status, Order.Status.PENDING)
 
+    # ---------- a second checkout with the same cart ----------
+    def test_new_checkout_closes_the_older_stripe_page(self):
+        self.add_to_cart()
+        self.checkout()
+        first = Order.objects.get()
+        with patch('orders.payments.stripe.checkout.Session.expire') as expire:
+            self.checkout()
+        expire.assert_called_once()
+        first.refresh_from_db()
+        self.assertEqual(first.status, Order.Status.CANCELLED)
+        self.assertEqual(Order.objects.filter(status=Order.Status.PENDING).count(), 1)
+
+    def test_second_checkout_shows_the_order_if_it_was_already_paid(self):
+        import stripe as stripe_sdk
+        self.add_to_cart()
+        self.checkout()
+        order = Order.objects.get()
+        success = f"{reverse('orders:success')}?session_id={order.stripe_session_id}"
+
+        # Stripe has the money, but we haven't heard about it yet
+        paid = SimpleNamespace(payment_status='paid', payment_intent='pi_1')
+        with patch('orders.payments.stripe.checkout.Session.expire',
+                   side_effect=stripe_sdk.InvalidRequestError('Already complete', 'id')), \
+             patch('orders.payments.stripe.checkout.Session.retrieve', return_value=paid):
+            response, create = self.checkout()
+        self.assertRedirects(response, success, fetch_redirect_response=False)
+        create.assert_not_called()
+
+        # The webhook told us, but this browser never came back to the success page
+        self.send_webhook(self.completed_event())
+        response = self.client.get(reverse('orders:checkout'))
+        self.assertRedirects(response, success, fetch_redirect_response=False)
+        self.assertEqual(Order.objects.count(), 1)
+
     # ---------- order history ----------
     def test_history_shows_paid_orders_only_and_only_mine(self):
         self.pay()

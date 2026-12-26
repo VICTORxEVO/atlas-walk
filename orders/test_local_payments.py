@@ -99,6 +99,30 @@ class LocalPaymentTests(TestCase):
         self.assertEqual(self.variant.stock, 3)
         self.assertNotIn('cart', self.client.session)
 
+    def test_two_tabs_cannot_pay_the_same_cart_twice(self):
+        first = self.start_order()
+        self.client.post(reverse('orders:checkout'), self.address)  # "Pay" in a second tab
+        second = Order.objects.exclude(pk=first.pk).get()
+
+        response = self.client.post(reverse('orders:local_pay', args=[first.pk]), CARD, follow=True)
+        self.assertContains(response, 'no longer open')
+        self.assertIn('cart', self.client.session)
+        self.client.post(reverse('orders:local_pay', args=[second.pk]), CARD, follow=True)
+
+        first.refresh_from_db()
+        second.refresh_from_db()
+        self.assertEqual((first.status, second.status), (Order.Status.CANCELLED, Order.Status.PAID))
+        self.variant.refresh_from_db()
+        self.assertEqual(self.variant.stock, 3)  # taken once
+
+    def test_cancelling_the_old_tab_does_not_forget_the_new_order(self):
+        first = self.start_order()
+        self.client.post(reverse('orders:checkout'), self.address)
+        second = Order.objects.exclude(pk=first.pk).get()
+        self.client.get(reverse('orders:cancel', args=[first.pk]))
+        self.client.post(reverse('orders:local_pay', args=[second.pk]), CARD, follow=True)
+        self.assertNotIn('cart', self.client.session)
+
     def test_cannot_pay_someone_elses_order(self):
         order = self.start_order()
         other = User.objects.create_user('omar@example.com', 'omar@example.com', 'x-Pass-2026')
