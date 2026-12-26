@@ -181,9 +181,9 @@ def checkout_success(request):
         messages.info(request, _('Payment cancelled. Your cart is still here.'))
         return redirect('cart:detail')
 
-    # Empty the cart once, for the order this browser was paying
+    # Take the bought items out of the cart once, for the order this browser was paying
     if order.is_paid and request.session.get(CHECKOUT_SESSION_KEY) == order.pk:
-        Cart(request).clear()
+        Cart(request).remove_bought(order.items.all())
         del request.session[CHECKOUT_SESSION_KEY]
 
     return render(request, 'orders/success.html', {'order': order})

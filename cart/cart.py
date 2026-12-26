@@ -61,8 +61,18 @@ class Cart:
         self.items.pop(str(variant_id), None)
         self._save()
 
-    def clear(self):
-        self.items = {}
+    def remove_bought(self, order_items):
+        """
+        Take the bought pieces out of the cart after paying.
+        Anything added in another tab while paying stays in the cart.
+        """
+        for item in order_items:
+            key = str(item.variant_id)
+            left = self.items.get(key, 0) - item.quantity
+            if left > 0:
+                self.items[key] = left
+            else:
+                self.items.pop(key, None)
         self._save()
 
     def _save(self):

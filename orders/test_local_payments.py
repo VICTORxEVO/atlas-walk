@@ -99,6 +99,19 @@ class LocalPaymentTests(TestCase):
         self.assertEqual(self.variant.stock, 3)
         self.assertNotIn('cart', self.client.session)
 
+    def test_items_added_while_paying_stay_in_the_cart(self):
+        order = self.start_order()  # 2 tees in size M
+        other = ProductVariant.objects.create(
+            product=self.product, size=Size.objects.create(name='L'), color=self.variant.color, stock=5)
+        for variant in [other, self.variant]:  # another tab: 1 in L, and 1 more in M
+            self.client.post(reverse('cart:add'), {'product': self.product.id, 'size': variant.size_id,
+                                                   'color': variant.color_id, 'quantity': 1})
+        success = self.client.post(reverse('orders:local_pay', args=[order.pk]), CARD, follow=True)
+        left = {str(other.id): 1, str(self.variant.id): 1}
+        self.assertEqual(self.client.session['cart'], left)
+        self.client.get(success.redirect_chain[-1][0])  # refreshing must not remove more
+        self.assertEqual(self.client.session['cart'], left)
+
     def test_two_tabs_cannot_pay_the_same_cart_twice(self):
         first = self.start_order()
         self.client.post(reverse('orders:checkout'), self.address)  # "Pay" in a second tab
