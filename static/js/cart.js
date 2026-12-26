@@ -103,6 +103,12 @@ if (cartPage) {
       flush();
     }
 
+    // An empty box is not "0": put the last quantity back, don't remove the item
+    function updateFromBox() {
+      if (input.value.trim() === '') input.value = target;
+      else update(input.value);
+    }
+
     // The buttons are normal submit buttons without JS; turn them into plain
     // buttons under JS so pressing Enter in the box can never trigger "−" or "+".
     form.querySelectorAll('[data-step]').forEach((button) => {
@@ -115,13 +121,13 @@ if (cartPage) {
     input.addEventListener('keydown', (event) => {
       if (event.key === 'Enter') {
         event.preventDefault();
-        update(input.value);
+        updateFromBox();
       }
     });
-    input.addEventListener('change', () => update(input.value));
+    input.addEventListener('change', () => updateFromBox());
     form.addEventListener('submit', (event) => {
       event.preventDefault(); // pressing Enter in the box
-      update(input.value);
+      updateFromBox();
     });
   });
 
