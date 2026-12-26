@@ -60,6 +60,24 @@ def _sync_cart_to_stock(request, cart, lines):
     return True
 
 
+def _success_url(order):
+    return f"{reverse('orders:success')}?session_id={order.stripe_session_id}"
+
+
+def _close_order(order):
+    """
+    Close the payment page of an unpaid order, so it can't be paid later.
+    Returns False if the order turns out to be paid already.
+    """
+    if order.status == Order.Status.PENDING:
+        if order.stripe_session_id and not payments.expire_session(order.stripe_session_id):
+            return False
+        # The filter re-checks the status: never cancel an order paid a moment ago
+        Order.objects.filter(pk=order.pk, status=Order.Status.PENDING).update(status=Order.Status.CANCELLED)
+        order.refresh_from_db()
+    return not order.is_paid
+
+
 @login_required
 @never_cache  # "Back" must ask the server again, not show an old copy
 def checkout(request):
@@ -68,6 +86,12 @@ def checkout(request):
     if not lines:
         messages.info(request, _('Your cart is empty.'))
         return redirect('cart:detail')
+
+    # The order this browser was already paying (e.g. in another tab). If it's
+    # paid, show it instead of selling the same cart a second time.
+    previous = request.user.orders.filter(pk=request.session.get(CHECKOUT_SESSION_KEY)).first()
+    if previous and previous.is_paid:
+        return redirect(_success_url(previous))
 
     # Check stock on both GET and POST so visitors don't fill out the form for sold-out items
     if _sync_cart_to_stock(request, cart, lines):
@@ -79,6 +103,10 @@ def checkout(request):
         if not payments.payments_ready():
             messages.error(request, _('Payments are not set up yet (missing Stripe test key).'))
         elif form.is_valid():
+            # One cart = one payment page: close the older one before opening a new one
+            if previous and not _close_order(previous):
+                return redirect(_success_url(previous))
+
             # transaction.atomic: lock variants, re-check stock, and save order + items together
             with transaction.atomic():
                 locked_variants = {
@@ -172,9 +200,9 @@ def local_pay(request, pk):
         raise Http404
     order = get_object_or_404(Order, pk=pk, user=request.user)
     if order.is_paid:
-        return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
+        return redirect(_success_url(order))
     if order.status != Order.Status.PENDING:
-        messages.info(request, _('Payment cancelled. Your cart is still here.'))
+        messages.info(request, _('This payment page is no longer open, so no payment was taken. Please check your cart.'))
         return redirect('cart:detail')
 
     if request.method == 'POST':
@@ -208,7 +236,7 @@ def local_pay(request, pk):
                         )
                     return redirect('cart:detail')
                 payments.mark_order_paid(order.pk, 'local_test')
-            return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
+            return redirect(_success_url(order))
         messages.error(request, _('Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC.'))
     return render(request, 'orders/local_pay.html', {'order': order})
 
@@ -217,18 +245,12 @@ def local_pay(request, pk):
 def checkout_cancel(request, pk):
     """The customer clicked "back" on Stripe's page: the cart is still here."""
     order = get_object_or_404(Order, pk=pk, user=request.user)
-    if order.status == Order.Status.PENDING:
-        can_cancel = True
-        if order.stripe_session_id:
-            can_cancel = payments.expire_session(order.stripe_session_id)
-        if not can_cancel:
-            # Stripe already collected payment right before the user clicked back
-            return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
-        order.status = Order.Status.CANCELLED
-        order.save(update_fields=['status'])
-    elif order.is_paid:
-        return redirect(f"{reverse('orders:success')}?session_id={order.stripe_session_id}")
-    request.session.pop(CHECKOUT_SESSION_KEY, None)
+    if not _close_order(order):
+        # Already paid (maybe right before the customer clicked back)
+        return redirect(_success_url(order))
+    # Forget it, unless this browser is now paying a newer order in another tab
+    if request.session.get(CHECKOUT_SESSION_KEY) == order.pk:
+        del request.session[CHECKOUT_SESSION_KEY]
     messages.info(request, _('Payment cancelled. Your cart is still here.'))
     return redirect('cart:detail')
 

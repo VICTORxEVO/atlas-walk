@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: Atlas Walk VERSION\n"
 "Report-Msgid-Bugs-To: EMAIL@ADDRESS\n"
-"POT-Creation-Date: 2026-12-24 17:13+0000\n"
+"POT-Creation-Date: 2026-12-26 17:58+0000\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language: ar\n"
@@ -1163,27 +1163,31 @@ msgstr "يستغرق ذلك عادةً بضع ثوانٍ. حدّث الصفحة 
 msgid "Refresh"
 msgstr "تحديث"
 
-#: orders/views.py:58 orders/views.py:207
+#: orders/views.py:58 orders/views.py:235
 msgid "Some items sold out while you were shopping. We updated your cart, please check it."
 msgstr "نفدت بعض المنتجات أثناء تسوقك. قمنا بتحديث سلتك، يرجى مراجعتها."
 
-#: orders/views.py:69
+#: orders/views.py:87
 msgid "Your cart is empty."
 msgstr "سلتك فارغة."
 
-#: orders/views.py:80
+#: orders/views.py:104
 msgid "Payments are not set up yet (missing Stripe test key)."
 msgstr "الدفع غير مُعدّ بعد (مفتاح Stripe للاختبار مفقود)."
 
-#: orders/views.py:115
+#: orders/views.py:143
 msgid "The payment page could not be opened. Please try again."
 msgstr "تعذر فتح صفحة الدفع. حاول مرة أخرى."
 
-#: orders/views.py:153 orders/views.py:177 orders/views.py:232
+#: orders/views.py:181 orders/views.py:254
 msgid "Payment cancelled. Your cart is still here."
 msgstr "تم إلغاء الدفع. سلتك ما زالت هنا."
 
-#: orders/views.py:212
+#: orders/views.py:205
+msgid "This payment page is no longer open, so no payment was taken. Please check your cart."
+msgstr "لم تعد صفحة الدفع هذه مفتوحة، لذلك لم يتم أي دفع. يرجى مراجعة سلتك."
+
+#: orders/views.py:240
 msgid "Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC."
 msgstr ""
 "تم رفض البطاقة. استخدم البطاقة التجريبية 4242 4242 4242 4242 مع أي تاريخ مستقبلي وأي رمز CVC من 3"

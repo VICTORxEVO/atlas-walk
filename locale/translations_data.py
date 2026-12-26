@@ -328,6 +328,9 @@ T = {
     'Card declined. Use the test card 4242 4242 4242 4242, any future date and any 3-digit CVC.': (
         'Carte refusée. Utilisez la carte test 4242 4242 4242 4242, une date future et un CVC à 3 chiffres.',
         'تم رفض البطاقة. استخدم البطاقة التجريبية 4242 4242 4242 4242 مع أي تاريخ مستقبلي وأي رمز CVC من 3 أرقام.'),
+    'This payment page is no longer open, so no payment was taken. Please check your cart.': (
+        'Cette page de paiement n’est plus ouverte, aucun paiement n’a donc été effectué. Vérifiez votre panier.',
+        'لم تعد صفحة الدفع هذه مفتوحة، لذلك لم يتم أي دفع. يرجى مراجعة سلتك.'),
     'Payment cancelled. Your cart is still here.': ('Paiement annulé. Votre panier est toujours là.', 'تم إلغاء الدفع. سلتك ما زالت هنا.'),
 
     # ---------- Reviews ----------
