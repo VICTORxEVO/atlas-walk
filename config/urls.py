@@ -10,10 +10,12 @@ from django.urls import include, path
 
 from orders.views import stripe_webhook
 
+from .views import set_language
+
 # URLs that do NOT need a language prefix
 urlpatterns = [
     # Used by the language switcher (EN / FR / AR) to change language
-    path('i18n/', include('django.conf.urls.i18n')),
+    path('i18n/setlang/', set_language, name='set_language'),
     # Stripe calls this in the background (no language in the address)
     path('stripe/webhook/', stripe_webhook, name='stripe_webhook'),
 ]

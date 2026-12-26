@@ -4,6 +4,7 @@ from io import StringIO
 
 from django.core.management import call_command
 from django.test import TestCase
+from django.urls import reverse
 from django.utils import translation
 
 from .models import Category, Product
@@ -46,6 +47,26 @@ class InterfaceTranslationTests(TestCase):
     def test_blocktranslate_with_variable(self):
         response = self.client.get('/fr/shop/?q=zzz')
         self.assertContains(response, 'Résultats pour « zzz »')
+
+
+class LanguageButtonTests(TestCase):
+    def switch(self, language, page, **headers):
+        return self.client.post(reverse('set_language'), {'language': language, 'next': page}, headers=headers)
+
+    def test_switching_works_again_after_pressing_back(self):
+        # The cookie says French after the first click, but the page is English again
+        self.assertEqual(self.switch('fr', '/en/shop/?q=tee').url, '/fr/shop/?q=tee')
+        self.assertEqual(self.switch('fr', '/en/shop/?q=tee').url, '/fr/shop/?q=tee')
+        self.assertEqual(self.switch('ar', '/en/shop/').url, '/ar/shop/')
+
+    def test_french_browser_on_an_english_page(self):
+        for language in ['fr', 'ar']:
+            self.client.cookies.clear()
+            response = self.switch(language, '/en/shop/', accept_language='fr-FR,fr;q=0.9')
+            self.assertEqual(response.url, f'/{language}/shop/')
+
+    def test_never_redirects_to_another_site(self):
+        self.assertEqual(self.switch('fr', 'https://evil.example/en/').url, '/')
 
 
 class ContentTranslationTests(TestCase):
